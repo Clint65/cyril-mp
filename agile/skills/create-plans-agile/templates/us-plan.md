@@ -8,6 +8,8 @@ story: US-XXX
 feature: F0X
 epic: E0X
 type: execute
+execution_model: sonnet   # sonnet | opus — chosen by plan-us (step 8b), aliases = latest version
+execution_model_reason: "[one line: why this model]"
 ---
 ```
 

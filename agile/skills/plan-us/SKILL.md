@@ -3,6 +3,7 @@ name: plan-us
 description: Create an execution plan (US-PLAN.md) for a specific user story. Use when the user wants to plan a story, create a task breakdown for a user story, or prepare a story for implementation. Triggers on "plan story", "prepare story", "break down story", or when a user story exists but has no US-PLAN.md yet.
 argument-hint: <story-path>
 context: fork
+model: opus
 allowed-tools:
   - Read
   - Write
@@ -135,6 +136,32 @@ No checkpoints when:
 - Pure backend/API work
 - All verification is programmatic
 
+**8b. Choose the execution model:**
+
+Decide which model will implement the tasks when `/run-us` delegates to a subagent. Use model aliases (`sonnet`, `opus`) so the latest version of each family is always used — never pin a dated model ID.
+
+Code quality is the top priority; cost comes second. The rule:
+
+> **`sonnet` only if every task is fully specified by this plan. Any decision left open → `opus`.**
+
+Choose `sonnet` when ALL of these hold:
+- Each task names the exact files and the concrete changes to make
+- The implementation reproduces patterns that already exist in the codebase (identified in `<codebase_analysis>`)
+- Typical work: CRUD, endpoints, DTOs, migrations, mapping, tests, UI following existing components
+- No unresolved technical choice remains for the executor
+
+Choose `opus` when ANY of these hold:
+- A task still requires a design decision during implementation
+- New architecture or a pattern with no precedent in the project
+- Cross-cutting refactoring touching many modules
+- Concurrency, security, authorization, or subtle business logic
+- Legacy / poorly documented code with high regression risk
+- Story of 5+ points, or you are unsure
+
+Prefer resolving open decisions in the plan itself (so `sonnet` becomes safe) over leaving them to the executor. If in doubt, choose `opus`.
+
+Record the choice and a one-line reason in the plan frontmatter (`execution_model`, `execution_model_reason`).
+
 **9. Create US-PLAN.md:**
 
 Write to same directory as user story:
@@ -147,6 +174,8 @@ story: US-XXX
 feature: F0X
 epic: E0X
 type: execute
+execution_model: sonnet   # sonnet | opus — see step 8b
+execution_model_reason: "[one line: why this model]"
 ---
 ```
 
@@ -222,6 +251,7 @@ Create US-XXX-SUMMARY.md in this directory.
 Plan created: [path to US-PLAN.md]
 Tasks: [N] (maps to [N] acceptance criteria)
 Checkpoints: [None - autonomous | N checkpoints]
+Execution model: [sonnet | opus] — [reason] (edit `execution_model` in the plan to override)
 Codebase explored: [yes/no]
 Architecture designed: [yes/no]
 
@@ -238,5 +268,6 @@ Review the plan before executing with /run-us [plan-path].
 - Architecture designed via code-architect agent (unless trivial story)
 - Context references included
 - Checkpoint placement decided
+- Execution model chosen (`execution_model` + reason in frontmatter)
 - Technical research done via Context7/Exa for code-related stories
 </success_criteria>

@@ -2,7 +2,7 @@
 name: code-architect
 description: Concoit l'architecture d'implementation d'une user story en analysant les patterns existants et en proposant un blueprint actionnable avec fichiers, composants et sequence de build
 tools: Glob, Grep, Read, Bash
-model: sonnet
+model: opus
 color: green
 ---
 

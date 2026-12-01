@@ -47,6 +47,13 @@ Read the plan and extract:
 - `<tasks>` to execute
 - `<verification>` checklist
 - `<success_criteria>` AC mapping
+- `execution_model` from the YAML frontmatter (`sonnet` | `opus`)
+
+**Execution model resolution:**
+- Use the plan's `execution_model` value as the `model` parameter of every implementation subagent you spawn (Strategies A and B).
+- If the field is missing (plans created before this field existed) or has an unexpected value → use `opus`. Never silently downgrade.
+- Always pass the alias (`sonnet` / `opus`), never a dated model ID, so the latest version is used.
+- Announce it: `Execution model: [model] — [execution_model_reason or "default (field missing)"]`
 
 Analyze checkpoint structure:
 ```bash
@@ -80,19 +87,22 @@ This plan has no checkpoints - executing autonomously.
 
 Spawning subagent to implement: [story title]
 ```
-- Use Agent tool to spawn execution
+- Use Agent tool to spawn execution, with `model` set to the resolved execution model
 - Subagent runs the plan tasks and reports back (does NOT create SUMMARY)
+- Instruct the subagent: if it meets a decision the plan does not settle, or an architectural issue (Rule 4), it must STOP and report it instead of improvising
 - After subagent returns, continue in main context for: code review (step 7), AC verification (step 8), and SUMMARY creation (step 9)
+
+**Escalation (quality guard):** if a `sonnet` subagent reports an unresolved decision, cannot make a task's `<verify>` pass, or returns visibly incomplete work, do NOT accept it as is. Resume the remaining/failed tasks with a new subagent using `model: opus` (or handle them in main context), and note the escalation under "Deviations from Plan" in the SUMMARY.
 
 **For Strategy B (Segmented):**
 For each segment between checkpoints:
-1. Execute auto tasks
+1. Execute auto tasks via subagent (`model` = resolved execution model; same escalation rule as Strategy A)
 2. Hit checkpoint - display verification request
 3. Wait for user approval
 4. Continue to next segment
 
 **For Strategy C (Decision-Dependent):**
-Execute tasks sequentially in main context:
+Execute tasks sequentially in main context (the session's model is used; `execution_model` does not apply):
 1. Announce each task
 2. Load files, execute action
 3. Run verification
@@ -234,6 +244,10 @@ Write to same directory as plan:
 ## Files Created/Modified
 
 - `path/to/file.ts` - [description]
+
+## Execution
+
+Model: [sonnet | opus] ([reason]) [— escalated to opus for: task N, if any]
 
 ## Deviations from Plan
 
