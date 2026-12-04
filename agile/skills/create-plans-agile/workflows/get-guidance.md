@@ -112,7 +112,7 @@ Key principles:
 - Relative, not absolute time
 - Compare to other stories
 - Include complexity, not just time
-- If >5, consider splitting
+- If >5, split
 </question>
 
 <question name="acceptance_criteria">

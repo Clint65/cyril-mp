@@ -87,7 +87,7 @@ Check: git log --oneline -5
 **4. Stage relevant files:**
 ```bash
 # Planning files of this story, and the tracking files it updated
-git add <story-dir>/ <feature-dir>/FEATURE.md
+git add <story-dir>/ <feature-dir>/FEATURE.md <epic-dir>/EPIC.md
 git add .planning/ROADMAP.md .planning/ISSUES.md   # only those that exist and changed
 
 # Source and test files: those listed in the summary's "Files Created/Modified",
@@ -108,6 +108,7 @@ Planning:
 - .planning/EXX-name/FXX-name/US-XXX-name/US-XXX-SUMMARY.md
 - .planning/EXX-name/FXX-name/US-XXX-name/US-XXX-PLAN.md (if exists)
 - .planning/EXX-name/FXX-name/FEATURE.md (updated)
+- .planning/EXX-name/EPIC.md (if updated)
 
 Source:
 - [files from summary]

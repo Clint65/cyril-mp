@@ -66,7 +66,7 @@ ls package.json pyproject.toml setup.py Cargo.toml go.mod build.gradle build.gra
 ls -d test/ tests/ __tests__ spec/ src/**/__tests__ 2>/dev/null
 
 # Count existing test files
-find . -name "*.test.*" -o -name "*.spec.*" -o -name "test_*.py" -o -name "*_test.go" 2>/dev/null | wc -l
+find . -name "*.test.*" -o -name "*.spec.*" -o -name "test_*.py" -o -name "*_test.go" -o -name "*Test.java" -o -name "*Test.kt" -o -name "*IT.java" 2>/dev/null | wc -l
 ```
 
 **4. Map tests to user stories:**
@@ -74,7 +74,7 @@ find . -name "*.test.*" -o -name "*.spec.*" -o -name "test_*.py" -o -name "*_tes
 Search for test files that reference story IDs:
 ```bash
 # Find tests mentioning story IDs
-grep -r "US-[0-9]" tests/ __tests__ spec/ 2>/dev/null || true
+grep -rl "US-[0-9]" tests/ __tests__ spec/ $(find . -type d -path "*/src/test" 2>/dev/null) 2>/dev/null || true
 
 # Find test files in same directories as source files from summaries
 # Parse SUMMARY files for "Files Created/Modified" section

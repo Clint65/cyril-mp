@@ -4,7 +4,7 @@ Small stories keep each plan, review and commit focused.
 
 ## The 2-3 Task Rule for User Stories
 
-**Each US-PLAN.md should contain 2-3 tasks maximum.** If a story needs more, split it.
+**Aim for 2-3 tasks per US-PLAN. Split the story when it has more than 5 acceptance criteria or more than 5 points.**
 
 ## When to Split User Stories
 
@@ -55,7 +55,7 @@ Total: 3 stories, consistent quality
 See `references/story-points.md` for the full story point scale.
 
 **Splitting rules:**
-- If estimated >5 points, strongly consider splitting.
+- If estimated >5 points, split.
 
 ## Mapping Acceptance Criteria to Tasks
 

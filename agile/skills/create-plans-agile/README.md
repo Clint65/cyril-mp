@@ -165,7 +165,6 @@ Use **create-plans** when:
 - `epic.md` - Epic definition
 - `feature.md` - Feature with story list
 - `user-story.md` - Story with acceptance criteria
-- `us-plan.md` - Executable story plan
 - `us-summary.md` - Completion documentation
 
 ### Workflows

@@ -109,7 +109,7 @@ Skip this step if the story is purely structural (file organization, config, doc
 Using the architecture blueprint, create implementation tasks:
 - Each task should have `maps-to` attribute linking to AC
 - Tasks should be specific, executable, and reference concrete files from the architecture
-- Target 2-3 tasks total (split story if more needed)
+- Aim for 2-3 tasks; recommend a split when the story has more than 5 ACs or more than 5 points
 
 Log the mapping in your output:
 ```
@@ -244,6 +244,7 @@ Omit if story is non-technical.]
 </task>
 
 <task type="checkpoint:human-verify" gate="blocking">  <!-- only where step 8 placed one -->
+  <name>[what the user checks]</name>
   <what-built>[what was built]</what-built>
   <how-to-verify>[numbered steps for the user]</how-to-verify>
   <resume-signal>Type "approved" or describe issues</resume-signal>

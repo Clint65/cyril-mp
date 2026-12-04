@@ -66,7 +66,7 @@ grep "type=\"checkpoint" $ARGUMENTS
 - All tasks are `type="auto"`
 - Can execute in subagent with fresh context
 - Spawn Agent to execute the plan tasks
-- Main context then reviews, verifies the ACs and creates the SUMMARY (step 4)
+- Main context then reviews, verifies the ACs and creates the SUMMARY (steps 7-9)
 
 **B. Segmented Execution (verify-only checkpoints):**
 - Has `checkpoint:human-verify` but no decisions that affect later tasks

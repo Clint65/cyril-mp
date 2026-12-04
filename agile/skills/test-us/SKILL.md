@@ -125,6 +125,8 @@ npm test        # Node.js
 pytest          # Python
 go test ./...   # Go
 cargo test      # Rust
+./gradlew test  # Gradle (or the project's own task, e.g. integrationTest)
+mvn test        # Maven
 ```
 
 Capture output and analyze results.

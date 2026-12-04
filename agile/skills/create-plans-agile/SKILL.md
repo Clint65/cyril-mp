@@ -49,7 +49,7 @@ The formal workflow MUST be followed:
 </principle>
 
 <principle name="scope_control">
-Each US-PLAN contains 2-3 tasks maximum. Split larger stories.
+Aim for 2-3 tasks per US-PLAN. Split the story when it has more than 5 acceptance criteria or more than 5 points.
 
 **Story point guidance:**
 - 1-3 points: Single US-PLAN
@@ -116,7 +116,6 @@ Mandatory gates:
 - Before writing US-PLAN.md (confirm task breakdown)
 - After story point estimation
 - On verification failures
-- Before starting next story with previous issues
 
 See: references/user-gates.md
 </principle>
@@ -230,9 +229,9 @@ What would you like to do?
 | "epic", "define epic" | `workflows/create-epic.md` |
 | "feature", "define feature" | `workflows/create-feature.md` |
 | "story", "user story", "define story" | `workflows/create-user-story.md` |
-| "continue", 1 (has structure, no handoff) | Current story: apply the execute/run routing below |
-| "plan next", 2 (has structure) | Next story without a plan: exit skill, instruct user to run `/plan-us <story-path>` |
-| "progress", 5 (has structure) | Read ROADMAP.md and the current FEATURE.md, show epics, features and stories with their status, then present the menu again |
+| "continue", 1 (menu without handoff) | Current story: apply the execute/run routing below |
+| "plan next", 2 (menu without handoff) | Next story without a plan: exit skill, instruct user to run `/plan-us <story-path>` |
+| "progress", 5 (menu without handoff) | Read ROADMAP.md and the current FEATURE.md, show epics, features and stories with their status, then present the menu again |
 | "plan story", "plan us" | Exit skill, instruct user to run `/plan-us <story-path>` |
 | "execute", "run", "build", "implement" | See routing logic below |
 | "handoff", "pack up", "stopping" | `workflows/handoff.md` |
@@ -344,7 +343,6 @@ All in `templates/`:
 | epic.md | Epic definition |
 | feature.md | Feature definition + story list |
 | user-story.md | User story with AC |
-| us-plan.md | Executable story prompt (US-PLAN.md) |
 | us-summary.md | Story outcome (US-SUMMARY.md) |
 | continue-here.md | Context handoff format |
 </templates_index>
