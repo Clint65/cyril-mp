@@ -91,9 +91,9 @@ Before declaring story complete:
 
 <success_criteria>
 Story is complete when:
-- AC1: [brief] - verified by [method]
-- AC2: [brief] - verified by [method]
-- AC3: [brief] - verified by [method]
+- AC1: [brief] - verified by [test: entry point, condition created, outcome asserted | manual check]
+- AC2: [brief] - verified by [...]
+- AC3: [brief] - verified by [...]
 - All tests pass
 - No regressions introduced
 </success_criteria>

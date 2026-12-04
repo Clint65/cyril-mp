@@ -166,7 +166,7 @@ How to verify:
 
 After all tasks are implemented, launch a `code-reviewer` agent to review the changes:
 
-> "Review the unstaged changes (`git diff`) for this user story implementation. Acceptance criteria to verify: [list ACs from plan]. Check for bugs, code quality, project conventions, and whether the implementation satisfies each AC. Only report issues with confidence >= 75."
+> "Review all changes of this user story implementation: `git diff HEAD` plus the new untracked files (`git ls-files --others --exclude-standard`). Acceptance criteria to verify: [list ACs from plan]. Check for bugs, code quality, project conventions, tests that could not fail, and whether the implementation satisfies each AC. Report every issue with confidence >= 50, with its score."
 
 Present the review findings to the user:
 ```
@@ -178,6 +178,7 @@ Verdict: [APPROVE | APPROVE WITH FIXES | REQUEST CHANGES]
 
 [Critical issues if any]
 [Important issues if any]
+[Minor issues if any]
 
 AC alignment:
 - AC1: [PASS/FAIL]
@@ -194,7 +195,7 @@ If the user chooses to fix: apply the fixes, then re-run the reviewer if needed.
 
 Skip this step if:
 - The story is non-code (documentation, config only)
-- There are no unstaged changes (nothing to review)
+- `git status --porcelain` is empty (nothing to review)
 
 **8. Verify acceptance criteria:**
 
@@ -214,6 +215,8 @@ AC2: [criterion]
 ```
 
 If any FAIL: Report and ask how to proceed.
+
+"Verified by" may name a test only if that test was seen failing with the behavior broken (a test that never failed proves nothing). Otherwise give the actual method (build, manual check) or write `pending /test-us`.
 
 **9. Create US-SUMMARY.md:**
 

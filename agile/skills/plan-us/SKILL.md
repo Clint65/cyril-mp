@@ -119,6 +119,8 @@ AC3: [criterion]
   -> Task 3: [implementation task]
 ```
 
+For each AC, name the test that will prove it: where it enters the code (endpoint, public method, message) and the observable outcome it asserts. State the condition the test must create to reach the behavior (for example "two consecutive failures" when the first failure takes another path). An AC that no automated test can reach is verified manually: say so.
+
 **7. Scope check:**
 
 If more than 3 tasks needed:
@@ -236,9 +238,9 @@ Omit if story is non-technical.]
 </verification>
 
 <success_criteria>
-- AC1: verified by [method]
-- AC2: verified by [method]
-- AC3: verified by [method]
+- AC1: verified by [test: entry point, condition created, outcome asserted | manual check]
+- AC2: verified by [...]
+- AC3: verified by [...]
 </success_criteria>
 
 <output>

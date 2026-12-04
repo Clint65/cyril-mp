@@ -87,7 +87,7 @@ OR: "Epic E0X complete - ready for milestone"
 **AC Status:**
 - Every AC must be listed
 - Status: Done, Partial, Skipped (with reason)
-- Verification: How it was verified (test, manual, build)
+- Verification: How it was verified (test, manual, build). Name a test only if it was seen failing with the behavior broken; otherwise `pending /test-us`
 
 **Accomplishments:**
 - What was built (concrete)

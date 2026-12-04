@@ -19,6 +19,7 @@ Create and run tests for the user story at $ARGUMENTS.
 Generate unit and integration tests for a completed user story.
 Run tests and automatically fix code if tests fail.
 Ensure story implementation meets acceptance criteria through testing.
+Prove each acceptance-criterion test can fail: a test never seen failing proves nothing.
 </objective>
 
 <process>
@@ -87,14 +88,16 @@ Integration Tests:
 - [flow]: [what to test]
 
 Acceptance Criteria Coverage:
-- AC1: [test approach]
-- AC2: [test approach]
-- AC3: [test approach]
+- AC1: [test, condition it creates, outcome it asserts]
+- AC2: [...]
+- AC3: [...]
 
 Test framework: [detected framework]
 Test location: [where tests will be created]
 ════════════════════════════════════════
 ```
+
+Start from the tests named in the plan's success criteria, if any.
 
 Proceed to create the tests.
 
@@ -174,7 +177,21 @@ Remaining failures:
 Manual intervention required. Review the failing tests and source code.
 ```
 
-**9. Report success:**
+**9. Prove each AC test can fail:**
+
+For each test cited as proof of an AC:
+1. Copy the production file you will alter to the scratchpad.
+2. Break the behavior the AC describes, in the production code (remove the call, return early, invert the condition).
+3. Run that test alone: it must fail, and for the reason the AC names.
+4. Restore the file from the copy and check `git diff` on it matches what it was before.
+
+If the test still passes with the behavior broken, it does not prove the AC: fix the test (usually its setup never reaches the code path), then repeat. Tests that are not AC proofs skip this step.
+
+**10. Update the summary:**
+
+In US-XXX-SUMMARY.md, set the "Verified By" column of each AC to the test proven in step 9, or keep the manual method.
+
+**11. Report success:**
 ```
 ════════════════════════════════════════
 TESTS PASSING: US-XXX
@@ -188,9 +205,9 @@ Test Results:
 - Total: [N] tests
 
 Coverage:
-- AC1: Covered by [test names]
-- AC2: Covered by [test names]
-- AC3: Covered by [test names]
+- AC1: [test name] — seen failing with [behavior broken]
+- AC2: [test name] — seen failing with [behavior broken]
+- AC3: [manual check: reason no test reaches it]
 
 Test files created:
 - [path/to/test1.test.ts]
@@ -230,6 +247,7 @@ When fixing code to make tests pass:
 <success_criteria>
 - Test files created following project conventions
 - All acceptance criteria have test coverage
+- Every AC test was seen failing with its behavior broken, and the code restored
 - All tests passing (or user opted to skip)
 - Code fixes documented if applied
 - User informed of results
