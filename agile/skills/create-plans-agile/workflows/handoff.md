@@ -71,12 +71,12 @@ Then markdown body with:
 </step>
 
 <step name="git_commit_wip">
-Commit handoff as WIP:
+Commit the handoff. It is the one commit that includes `.continue-here.md`, since that file is the state to resume from; leave unfinished source code out unless the user asks for it:
 
 ```bash
 git add .planning/
 git commit -m "$(cat <<'EOF'
-wip: US-XXX paused at task [X]/[Y]
+chore(US-XXX): pause at task [X]/[Y]
 
 Current: [task name]
 [If blocked:] Blocked: [reason]
@@ -84,7 +84,7 @@ EOF
 )"
 ```
 
-Confirm: "Committed: wip: US-XXX paused at task [X]/[Y]"
+Confirm: "Committed: chore(US-XXX): pause at task [X]/[Y]"
 </step>
 
 <step name="handoff_confirmation">

@@ -8,7 +8,7 @@ id: US-XXX
 feature: F0X
 epic: E0X
 points: X
-status: not_started | planned | in_progress | done
+status: not_started   # not_started → planned (/plan-us) → in_progress → done (/run-us)
 priority: must | should | could | wont
 ---
 ```

@@ -30,6 +30,9 @@ Evaluate significant issues: code duplication, missing critical error handling, 
 **Tests That Prove Something**
 For each test written for the story, check it would fail if the behavior it targets were broken: setup actually reaches the code path, assertions check the outcome rather than recomputing it the way the code does, timing-based tests exercise the case they name.
 
+**Architecture Decisions Compliance**
+If architecture decisions are provided, check the change respects each one (technology, contract, data ownership, domain rule). A contradiction is an issue to report, quoting the decision, unless the decisions themselves record its revision.
+
 **Acceptance Criteria Alignment**
 If acceptance criteria are provided, verify the implementation actually satisfies each one.
 

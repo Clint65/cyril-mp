@@ -83,6 +83,10 @@ Update FEATURE.md story table with new story:
 - Update total points
 </step>
 
+<step name="tracker_sync">
+If `.planning/config.yml` sets `tracker_sync`, run it for this epic (confirm the command with the user first, unless already confirmed in this conversation) and report its result in one line (references/project-config.md).
+</step>
+
 <step name="offer_next">
 ```
 Story created: US-XXX

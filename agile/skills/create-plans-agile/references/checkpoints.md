@@ -76,11 +76,11 @@ Plans execute autonomously. Checkpoints formalize the interaction points where h
 
 When Claude encounters `type="checkpoint:*"`:
 
-1. **Stop immediately** - do not proceed to next task
-2. **Display checkpoint clearly**
-3. **Wait for user response** - do not hallucinate completion
-4. **Verify if possible** - check files, run tests, whatever is specified
-5. **Resume execution** - continue to next task only after confirmation
+1. **Stop before the next task**
+2. **Check what you can yourself** (for `human-verify`): run the commands of the steps, and follow the page steps in a browser when one is available (`/run-us` step 5 has the protocol)
+3. **Display the checkpoint** with what you checked and what is left to the user
+4. **Wait for the user's response**: your checks inform the decision, they do not replace it
+5. **Resume execution** only after confirmation
 
 ## Writing Good Checkpoints
 

@@ -1,0 +1,39 @@
+# Project configuration: `.planning/config.yml`
+
+Optional. It says where the project keeps what the skills need to find, and which project-specific
+steps to run. Every key is optional; a missing file or key turns the matching behavior off.
+
+```yaml
+# Architecture decisions document (see references/architecture-decisions.md).
+# Absent: the skills neither read nor write such a document.
+architecture_doc: "docs/ARCHITECTURE.md"
+
+# Command that reports the planning to the issue tracker (see references/gitlab-tracker.md).
+# {epic} is replaced by the epic ID (E14). Absent: no tracker sync.
+tracker_sync: "python3 tools/planning-gitlab/report.py --epopee {epic}"
+```
+
+Read it with `cat .planning/config.yml 2>/dev/null`. Paths are relative to the repository root and
+may contain spaces (`"Doc de conception/ARCHITECTURE.md"`): quote them in shell commands.
+
+## Tracker sync
+
+When `tracker_sync` is set, run it (with `{epic}` replaced) after each of these moments, for the
+epic concerned:
+
+1. an epic, feature or story is created or its status changes in its file;
+2. a US-PLAN.md is written;
+3. the story's first commit;
+4. the story's merge request is opened;
+5. the merge request is merged.
+
+Moments 4 and 5 happen outside the skills (the user pushes, opens and merges in the tracker). To
+catch them, the skills run `git fetch --quiet` then the sync for the current epic when they start
+(`create-plans-agile` context scan, `/plan-us`), and `/commit-us` reminds the user to run it after
+opening the merge request.
+
+The command comes from a file in the repository, which may have been cloned from someone else:
+before its first run in a conversation, show it and ask the user to confirm. Once confirmed, run
+it without asking again in that conversation. Report its summary in one line (created / updated / unchanged, and any `!` line). If it fails,
+report the error and go on: the tracker is a copy of `.planning/`, never a reason to block a story.
+The planning files stay the reference; never edit a ticket by hand.

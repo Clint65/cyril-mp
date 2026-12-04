@@ -27,6 +27,8 @@ Planification agile avec structure Epic/Feature/User Story, optimisée pour le d
 | commit-us | `/agile-planning:commit-us <story-path>` | Commiter une user story avec format git conventionnel |
 | qa-report | `/agile-planning:qa-report [scope]` | Generer un rapport QA sur la couverture des stories |
 
+Options par projet, dans `.planning/config.yml` (menu « Project options » de `create-plans-agile`) : un document de décisions d'architecture lu et tenu à jour par la planification, et la synchronisation des tickets GitLab à chaque changement d'état d'une story.
+
 ### databox-query
 
 Interrogation NL->SQL de la base PostgreSQL Databox (ERP/CRM) en langage naturel francais.

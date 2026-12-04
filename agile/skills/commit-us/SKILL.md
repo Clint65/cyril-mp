@@ -89,6 +89,8 @@ Check: git log --oneline -5
 # Planning files of this story, and the tracking files it updated
 git add <story-dir>/ <feature-dir>/FEATURE.md <epic-dir>/EPIC.md
 git add .planning/ROADMAP.md .planning/ISSUES.md   # only those that exist and changed
+git add .planning/config.yml .planning/gitlab-tickets.json   # only if they exist and changed
+git add "<architecture_doc>"   # from .planning/config.yml, only if it changed
 
 # Source and test files: those listed in the summary's "Files Created/Modified",
 # plus the test files written by /test-us (check `git status --porcelain` for them)
@@ -151,6 +153,10 @@ Rules:
 git log -1 --oneline
 ```
 
+**6b. Tracker sync:**
+
+If `.planning/config.yml` sets `tracker_sync`, run it for the story's epic (confirm the command with the user first, unless already confirmed in this conversation) (the story becomes In progress with its first commit) and keep its one-line result for the report. If it fails, say so and go on. If the sync changed `.planning/gitlab-tickets.json` (new tickets), tell the user it must be committed with the next story.
+
 **7. Report success:**
 ```
 ════════════════════════════════════════
@@ -164,6 +170,11 @@ Files committed: [N]
 Branch: [current branch]
 
 Push with: git push
+[With tracker_sync: Tracker: [one-line result]
+After opening the merge request, rerun: [tracker_sync command] (the story goes In review)]
+
+Next story: start it in a fresh session to keep the context small
+(everything is in the files): /clear, then /plan-us [next story path]
 ════════════════════════════════════════
 ```
 

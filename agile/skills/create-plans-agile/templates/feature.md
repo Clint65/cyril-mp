@@ -59,10 +59,10 @@ Feature is complete when:
 </guidelines>
 
 <status_updates>
-Update FEATURE.md when:
-- Story started: Update story status to "In progress"
-- Story completed: Update status to "Complete", add date
-- Feature completed: Update feature status, check off feature-level ACs
+`/run-us` updates FEATURE.md:
+- When it starts a story: story status "In progress"
+- When it completes a story: status "Complete", with the date
+- When the last story completes: feature status, feature-level ACs checked off
 
 ```markdown
 ## User Stories

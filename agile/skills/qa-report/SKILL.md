@@ -1,6 +1,6 @@
 ---
 name: qa-report
-description: Execute all tests and generate a QA report for user stories coverage and results. Use when the user wants a quality assessment, test coverage overview, story completion status, or to identify testing gaps across stories. Triggers on "QA report", "test coverage", "quality check", "story status overview", or when auditing project health.
+description: Execute all tests and generate a QA report for user stories coverage and results. Use when the user wants a quality assessment, a test coverage overview, or to identify testing gaps across stories; it runs the whole test suite. Triggers on "QA report", "test coverage", "quality check", or when auditing project health. For a plain progress overview, use create-plans-agile instead.
 argument-hint: [scope: epic (E01), feature (F01), or "all"]
 context: fork
 allowed-tools:
@@ -99,24 +99,26 @@ Parse results:
 
 For each completed story (has SUMMARY):
 1. Read the story's acceptance criteria
-2. Read the SUMMARY's AC status
-3. Check if tests exist for each AC
-4. Determine coverage level:
-   - **Full**: All AC have tests
-   - **Partial**: Some AC have tests
-   - **None**: No tests for any AC
+2. Read the "Verified By" column of the SUMMARY's AC table, and classify each AC:
+   - **Proven**: a test named with how it was seen failing (`red before code: …`, or the behavior broken by `/test-us`). Check the test still exists and passed in step 5.
+   - **Unproven**: a test marked `pending /test-us`, or a test with no failure mentioned. A test that was never seen failing may pass whatever the code does: it is a gap, not coverage.
+   - **Manual**: verified by a check the plan says no automated test can reach. Not a gap; list it so the user knows what to re-check by hand after a change.
+   - **Missing**: nothing, or a test that no longer exists.
+3. Determine coverage level, over the ACs that are not manual:
+   - **Full**: all are proven
+   - **Partial**: some are proven
+   - **None**: none is proven (a story whose ACs are all manual is **Manual**, not None)
 
 **7. Identify gaps:**
 
 **Missing tests:**
-- Stories with no test files
-- AC without corresponding tests
+- AC missing, or unproven (test never seen failing)
 - Edge cases not covered
 
 **Incomplete workflow:**
 - Stories without plans
 - Stories without summaries
-- Stories marked complete but no tests
+- Stories marked complete with unproven or missing AC tests
 
 **Test quality issues:**
 - Failing tests
@@ -140,7 +142,7 @@ Write to `.planning/QA-REPORT.md`:
 |--------|-------|
 | Total Stories | X |
 | Stories Completed | X |
-| Stories with Tests | X |
+| AC proven / unproven / manual / missing | X / X / X / X |
 | Test Coverage | X% |
 | Tests Passing | X/Y |
 
@@ -173,10 +175,11 @@ Write to `.planning/QA-REPORT.md`:
 
 | Story | Title | Status | Tests | AC Coverage | Result |
 |-------|-------|--------|-------|-------------|--------|
-| US-001 | [title] | Complete | 5 | 3/3 (100%) | PASS |
-| US-002 | [title] | Complete | 2 | 1/3 (33%) | PARTIAL |
-| US-003 | [title] | Complete | 0 | 0/2 (0%) | NO TESTS |
-| US-004 | [title] | In Progress | - | - | N/A |
+| US-001 | [title] | Complete | 5 | 3/3 proven | PASS |
+| US-002 | [title] | Complete | 2 | 1/3 proven, 1 unproven, 1 missing | PARTIAL |
+| US-003 | [title] | Complete | 0 | 0/2 proven | NO TESTS |
+| US-004 | [title] | Complete | 0 | 2 manual | MANUAL |
+| US-005 | [title] | In Progress | - | - | N/A |
 
 [Repeat for each feature/epic]
 
@@ -186,8 +189,14 @@ Write to `.planning/QA-REPORT.md`:
 
 | Story | Title | Acceptance Criteria | Priority |
 |-------|-------|---------------------|----------|
-| US-002 | [title] | AC2, AC3 missing | High |
+| US-002 | [title] | AC2 unproven, AC3 missing | High |
 | US-003 | [title] | All AC missing | Critical |
+
+### Manual Checks
+
+ACs verified by hand, to re-check after changes in their area: [story, AC, how].
+
+[Omit if none.]
 
 ### Recommended Test Actions
 
@@ -242,7 +251,7 @@ Action Required:
 - [P] workflow issues
 
 Review: .planning/QA-REPORT.md
-Fix gaps with /test-us for stories needing coverage.
+Fix gaps with /test-us for stories needing coverage: it writes missing AC tests and proves unproven ones can fail.
 ════════════════════════════════════════
 ```
 
@@ -251,7 +260,9 @@ Fix gaps with /test-us for stories needing coverage.
 <coverage_levels>
 Define coverage based on AC verification:
 
-- **100%**: All AC have at least one test
+Count only proven ACs, over the ACs that are not manual:
+
+- **100%**: All AC proven
 - **75-99%**: Most AC covered, minor gaps
 - **50-74%**: Partial coverage, significant gaps
 - **25-49%**: Low coverage, needs attention
@@ -261,8 +272,8 @@ Define coverage based on AC verification:
 <priority_rules>
 Assign test priority:
 
-- **Critical**: Completed story with 0 tests
-- **High**: Completed story with <50% AC coverage
+- **Critical**: Completed story with no proven AC (and not all manual)
+- **High**: Completed story with <50% proven AC coverage
 - **Medium**: Completed story with 50-99% AC coverage
 - **Low**: In-progress story (tests can wait)
 </priority_rules>

@@ -28,7 +28,7 @@ Examples:
 
 ## Decision Gate Loop
 
-After gathering context, ALWAYS offer:
+After gathering context, offer this loop rather than charging ahead, so the user can add what you did not think to ask:
 
 ```
 Ready to [action], or would you like me to ask more questions?
@@ -44,9 +44,8 @@ Loop continues until user selects "Proceed".
 
 | Location | Gate Type | Trigger |
 |----------|-----------|---------|
-| plan-us | Inline | Confirm task breakdown |
-| plan-us | AskUserQuestion | Multiple valid approaches |
-| plan-us | AskUserQuestion | Decision gate before writing |
+| plan-us | Inline numbered questions, each with a recommendation | Open decisions in the architecture proposal, before writing the plan |
+| plan-us | Inline | Row or revision written to the architecture document |
 | create-user-story | AskUserQuestion | Story point estimation confirmation |
 | run-us | Inline | Verification failure |
 | create-epic | Inline | Confirm feature breakdown |

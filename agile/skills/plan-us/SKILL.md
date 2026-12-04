@@ -7,6 +7,7 @@ model: opus
 allowed-tools:
   - Read
   - Write
+  - Edit
   - Bash
   - Glob
   - Grep
@@ -17,6 +18,15 @@ allowed-tools:
 ---
 
 Create an execution plan for the user story at $ARGUMENTS.
+
+<talking_to_the_user>
+This skill runs as a forked subagent: it keeps the exploration, the architect's report and the plan out of the main conversation, which stays small when stories follow one another. The cost is that you cannot see the conversation, nor wait for the user's reply yourself. When a step needs the user (the questions of step 4, the rows of step 4b, the tracker command to confirm), end your turn with a message to the main session that holds:
+
+1. One line for it: "Show the user what follows as it is, then send their answers back to me with SendMessage. Do not answer in their place."
+2. What the user needs to decide: the architecture proposal, the numbered questions with your recommendations, the rows you would write to the architecture document, and the tracker command to confirm, all in one round.
+
+Keep what you have explored and designed: you resume with the same context when the answers arrive. If you can reach the user directly (you can see the conversation and your question tool gets answers), ask them directly instead.
+</talking_to_the_user>
 
 <objective>
 Transform a user story into an executable US-PLAN.md that Claude can run directly.
@@ -51,6 +61,14 @@ ls ~/.claude/plugins/marketplaces/*/*/expertise/agile-planning.md 2>/dev/null ||
 ```
 Read the files whose domain matches the project (for example ThingWorx), and apply them when designing, splitting and estimating the tasks.
 
+**2c. Project options:**
+```bash
+cat .planning/config.yml 2>/dev/null || echo "NO_PROJECT_CONFIG"
+```
+
+- **`tracker_sync` set**: `git fetch --quiet`, then run the sync for this story's epic, to catch merge requests opened or merged since the last session. You cannot know whether the user already confirmed the command: ask for it in your first round of questions (see `<talking_to_the_user>`), and run it once confirmed; with no round of questions, ask for it with the plan's report. Report its result in one line; if it fails, say so and go on.
+- **`architecture_doc` set**: read the document's decision table and its open questions, then the sections this story touches (grep the subject words of the story; do not read the whole document). Keep the decisions that bind this story, and any open question it would settle: they go to the architect (step 4) and into the plan (`<architecture_decisions>`).
+
 **3. Explore the codebase:**
 
 When the story touches code you don't know yet, launch `code-explorer` agents to understand it. Each one re-reads the code it needs and you then read its report, so match their number to the work: none when the story touches a few files you can read yourself, one for a single area, two in parallel when there are two independent angles (similar features, and the architecture of the area):
@@ -69,9 +87,11 @@ Skip this step if the story is purely structural (file organization, config, doc
 
 Launch 1 `code-architect` agent with the exploration results:
 
-> "Design the implementation for this user story based on the codebase analysis. Story: [story]. Acceptance criteria: [ACs]. Exploration findings: [summary of explorer results]. Propose a concrete implementation blueprint with files to create/modify, components, and build sequence."
+> "Design the implementation for this user story based on the codebase analysis. Story: [story]. Acceptance criteria: [ACs]. Exploration findings: [summary of explorer results]. Architecture decisions that bind this story: [D# rows and decision notes from step 2c, or "none"]. Propose a concrete implementation blueprint with files to create/modify, components, and build sequence. List separately the decisions you had to make that the story and the decisions above do not settle."
 
-Review the architecture and present to the user:
+Review the architecture. Sort its choices: those the story, the existing code or the architecture decisions already settle, and those still open (a technical option, a contract, a behavior the ACs do not specify). Look up the facts yourself (code, docs); only decisions go to the user.
+
+Present the proposal, then the open decisions as numbered questions, each with your recommendation, worded so that "yes" accepts it:
 ```
 Architecture proposal:
 
@@ -84,12 +104,28 @@ Implementation sequence:
 2. [Task] (maps to AC2)
 3. [Task] (maps to AC3)
 
-Does this approach work? (yes / adjust)
+Open decisions:
+
+❓ Q1 – [title]: [the choice, its options and what each implies]
+➡️ [recommended answer]
+
+❓ Q2 – [title]: [...]
+➡️ [recommended answer]
+
+Answer each question (or "yes" to all), or adjust the approach.
 ```
 
-Wait for user confirmation before proceeding.
+Ask in one round every question whose prerequisites are settled, together with the rows step 4b would write; a question that depends on the answer to another waits for the next round. With no open decision, ask only "Does this approach work? (yes / adjust)". Wait for the answers before proceeding (see `<talking_to_the_user>`).
 
 Skip this step for trivial stories (1 story point, single file change).
+
+**4b. Record structural decisions:**
+
+Only with `architecture_doc` set and when a decision was settled in step 4. A settled decision goes into the document when a later story would have to respect it or would be tempted to redo it (technology, data model, contract between components, ownership of a piece of data, domain rule, limit assumed on purpose), not when it only matters inside this story. Follow the document's own shape: a new numbered row in the decision table with its reasoning in the section concerned, or a revision in place of an existing row (`**Revised YYYY-MM-DD**`, old text kept). An open question the story settles is struck through with a pointer to where it was decided. Use the document's language and its own wording (`**Révisé YYYY-MM-DD**` in a French document). Show the row as it will be written (in the same round as the questions of step 4 when you can), write it once the user agrees, and update the "Last update" line. The document goes with the story's commit.
+
+A choice the user makes that contradicts a decided row is a revision of that row: say so before writing the plan.
+
+The bound architecture decisions of step 2c go into the plan even when steps 4 and 4b are skipped.
 
 **5. Research technical context:**
 
@@ -127,6 +163,8 @@ AC3: [criterion]
 
 For each AC, name the test that will prove it: where it enters the code (endpoint, public method, message) and the observable outcome it asserts. State the condition the test must create to reach the behavior (for example "two consecutive failures" when the first failure takes another path). An AC that no automated test can reach is verified manually: say so.
 
+`/run-us` writes each of these tests **first** and sees it fail before writing the code (red, then green). So the test of an AC goes in the `<verify>` of the task that maps to it, and the test must be writable before the code exists: name the public entry point it calls, even if the task creates it.
+
 **7. Scope check:**
 
 If more than 3 tasks needed:
@@ -143,6 +181,8 @@ Add `checkpoint:human-verify` when:
 No checkpoints when:
 - Pure backend/API work
 - All verification is programmatic
+
+Write `<how-to-verify>` as concrete steps (URL, action, expected result, screen width): `/run-us` follows them itself in a browser when one is available, then hands the remaining judgment to the user.
 
 **8b. Choose the execution model:**
 
@@ -228,6 +268,12 @@ AC2: [criterion]
 AC3: [criterion]
 </acceptance_criteria>
 
+<architecture_decisions>
+[Rows of the architecture document that bind this story (D#: decision, § reference), decisions
+settled while planning it, and the open questions it settles.
+Omit if `architecture_doc` is not set.]
+</architecture_decisions>
+
 <technical_research>
 [Key API signatures, patterns, and version-specific notes from Context7/Exa research.
 Omit if story is non-technical.]
@@ -239,7 +285,7 @@ Omit if story is non-technical.]
   <name>Task 1: [action-oriented name]</name>
   <files>[files to create/modify]</files>
   <action>[specific instructions, referencing the architecture and technical_research]</action>
-  <verify>[command or check proving the task works]</verify>
+  <verify>[the AC test, written first and seen failing; or the command or check proving the task works]</verify>
   <done>[completion criteria, maps to AC1]</done>
 </task>
 
@@ -268,6 +314,8 @@ Create US-XXX-SUMMARY.md in this directory.
 </output>
 ```
 
+**9b. Update the story's status:** in the story file's frontmatter, set `status: planned`.
+
 **10. Report completion:**
 ```
 Plan created: [path to US-PLAN.md]
@@ -278,7 +326,10 @@ Codebase explored: [yes/no]
 Architecture designed: [yes/no]
 
 Review the plan before executing with /run-us [plan-path].
+[Tracker command to confirm, if not yet confirmed: [command]]
 ```
+
+With `tracker_sync` set, run it for this story's epic after writing the plan (the story becomes Ready), and add its one-line result to the report.
 
 </process>
 
@@ -292,4 +343,7 @@ Review the plan before executing with /run-us [plan-path].
 - Checkpoint placement decided
 - Execution model chosen (`execution_model` + reason in frontmatter)
 - Technical research done via Context7/Exa for code-related stories
+- Open decisions asked as numbered questions with a recommendation, none left to the executor
+- With `architecture_doc` set: bound decisions in `<architecture_decisions>`, new structural decisions written to the document with the user's agreement
+- With `tracker_sync` set: sync run at start and after writing the plan
 </success_criteria>

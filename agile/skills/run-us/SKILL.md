@@ -13,6 +13,9 @@ allowed-tools:
   - AskUserQuestion
   - mcp__context7__*
   - mcp__exa__*
+  - ToolSearch
+  - mcp__claude-in-chrome__*
+  - mcp__Claude_Browser__*
 ---
 
 Execute the user story plan at $ARGUMENTS using **intelligent segmentation** for optimal quality.
@@ -44,6 +47,7 @@ Read the plan and extract:
 - `<execution_context>` files to load
 - `<context>` files to reference
 - `<acceptance_criteria>` to verify
+- `<architecture_decisions>` the implementation must respect (absent in older plans)
 - `<tasks>` to execute
 - `<verification>` checklist
 - `<success_criteria>` AC mapping
@@ -55,10 +59,14 @@ Read the plan and extract:
 - Always pass the alias (`sonnet` / `opus`), never a dated model ID, so the latest version is used.
 - Announce it: `Execution model: [model] — [execution_model_reason or "default (field missing)"]`
 
+Read `.planning/config.yml` (`cat .planning/config.yml 2>/dev/null`): `architecture_doc` gives the architecture decisions document (step 6).
+
 Analyze checkpoint structure:
 ```bash
 grep "type=\"checkpoint" $ARGUMENTS
 ```
+
+Before executing, set `status: in_progress` in the story file's frontmatter (`US-XXX.md`, next to the plan), and set the story to "In progress" in FEATURE.md's story table.
 
 **3. Determine routing strategy:**
 
@@ -89,14 +97,16 @@ Spawning subagent to implement: [story title]
 ```
 - Use Agent tool to spawn execution, with `model` set to the resolved execution model
 - Subagent runs the plan tasks and reports back (does NOT create SUMMARY)
-- Instruct the subagent: if it meets a decision the plan does not settle, or an architectural issue (Rule 4), it must STOP and report it instead of improvising
+- Give the subagent the task execution protocol of step 5 (red before green for the AC tests) and the plan's `<architecture_decisions>`
+- Instruct the subagent: if it meets a decision the plan does not settle, an architectural issue (Rule 4), or a task that would break an architecture decision, it must STOP and report it instead of improvising
+- Ask it to report, for each AC test, the assertion failure it saw before writing the code, and the choices it made that the plan did not dictate (a trade-off, a limit assumed on purpose): they feed the decision notes of step 6
 - After subagent returns, continue in main context for: code review (step 7), AC verification (step 8), and SUMMARY creation (step 9)
 
 **Escalation (quality guard):** if a `sonnet` subagent reports an unresolved decision, cannot make a task's `<verify>` pass, or returns visibly incomplete work, do NOT accept it as is. Resume the remaining/failed tasks with a new subagent using `model: opus` (or handle them in main context), and note the escalation under "Deviations from Plan" in the SUMMARY.
 
 **For Strategy B (Segmented):**
 For each segment between checkpoints:
-1. Execute auto tasks via subagent (`model` = resolved execution model; same escalation rule as Strategy A)
+1. Execute auto tasks via subagent (`model` = resolved execution model; same briefing and escalation rule as Strategy A)
 2. Hit checkpoint - display verification request
 3. Wait for user approval
 4. Continue to next segment
@@ -130,13 +140,27 @@ Action: [executing...]
 
 Skip this lookup for non-code tasks (config changes, file moves, documentation).
 
-**Then execute:**
-- Read specified files
-- Execute action instructions using up-to-date API references
-- Run verify command
-- Confirm done criteria
+**Then execute, red before green:**
+1. Read specified files.
+2. **Red.** When the task's `<verify>` names an AC test, write that test first, then the minimal skeleton it needs to run: the module, the function or the route exists and returns a wrong or empty result. Run it: it must fail **on an assertion**, for the reason the AC names (the behavior is missing). A failure on a missing module, an import or a broken setup proves only that the file does not exist yet, not that the test checks the behavior: write the skeleton and run it again. Note the assertion failure.
+3. **Green.** Execute the `<action>` using up-to-date API references. Run the test again: it passes. Do not add code the action does not ask for.
+4. Run the other checks of `<verify>`, and the existing tests of the area touched.
+5. Confirm done criteria.
+
+One AC test at a time when a task maps to several ACs. No test first for a non-code task, or for an AC the plan verifies manually. Refactoring waits for the review (step 7).
 
 For `type="checkpoint:human-verify"`:
+
+**Check it yourself first.** Most checkpoint steps are things you can do: start the app, call the API with `curl`, read the logs, and, with a browser, open the page, follow the steps, look at the layout at phone width, read the console and the network calls. Doing them yourself catches the obvious failures before the user spends time on them, and turns the checkpoint into a review of evidence rather than a to-do list.
+
+1. Sort the steps of `<how-to-verify>`: those a command can check (start, `curl`, logs, files), those that need a page in a browser, and those only the user can judge (taste, hardware, a native app). For page steps, look for a browser tool: Claude in Chrome (`mcp__claude-in-chrome__*`) or the desktop app's built-in browser (`mcp__Claude_Browser__*`). If they are deferred, load the ones you need in one ToolSearch call. Without a browser, page steps stay with the user.
+2. Start what the steps need (dev server, API) in the background, note its PID, and wait until it answers. In a browser, open a new tab rather than reusing one of the user's.
+3. Follow each step you can: run the commands and keep their output; in the browser, navigate, click, fill forms, resize the window to phone width when the story is about responsive layout, take a screenshot of each state the steps name, and read the console for errors. Do not click anything that opens a browser dialog (alert, confirm): it blocks the browser tools.
+4. Stop what you started, by PID or port, never with a pattern that could kill the user's own processes.
+5. Fix what failed if it is within the task (Rule 1), and check again.
+
+Then show the checkpoint with what you verified, step by step, with the command outputs and screenshots, and what is left to the user (what you could not check, or a judgment only they can make). The user still approves: your checks inform the decision, they do not replace it.
+
 ```
 ════════════════════════════════════════
 CHECKPOINT: Verification Required
@@ -146,6 +170,13 @@ Task [N] of [Total]: [Name]
 
 I built: [what-built content]
 
+[If you checked steps yourself:]
+Checked:
+- [step]: [result: command output or screenshot]
+Left to you:
+- [what you could not check, or "nothing: a quick look is enough"]
+
+[Otherwise:]
 How to verify:
 [how-to-verify content]
 
@@ -159,14 +190,16 @@ How to verify:
 - **Rule 1:** Bug found -> fix immediately, document
 - **Rule 2:** Missing critical -> add immediately, document
 - **Rule 3:** Blocker -> fix immediately, document
-- **Rule 4:** Architectural change needed -> STOP, ask user
+- **Rule 4:** Architectural change needed -> STOP, ask user. A task that would contradict a row of `<architecture_decisions>` is an architectural change.
 - **Rule 5:** Enhancement idea -> log to ISSUES.md, continue
+
+**Record architecture decisions** (only with `architecture_doc` set): a decision taken during the build that a later story would have to respect (Rule 4 answers, a trade-off chosen in the code, a limit assumed on purpose) goes into the document as a decision note at the end of the section it concerns: `### Decision note: US-XXX ([title], implemented)`, with the mechanism, the reason and the trade-offs. A change to a decided row is a revision in place (`**Revised YYYY-MM-DD**`, old text kept). Write in the document's language and with its own wording (for example `### Note de décision — US-XXX` in a French document). Show the note to the user before writing it, and update the "Last update" line.
 
 **7. Quality review (code-reviewer agent):**
 
 After all tasks are implemented, launch a `code-reviewer` agent to review the changes:
 
-> "Review all changes of this user story implementation: `git diff HEAD` plus the new untracked files (`git ls-files --others --exclude-standard`). Acceptance criteria to verify: [list ACs from plan]. Check for bugs, code quality, project conventions, tests that could not fail, and whether the implementation satisfies each AC. Report every issue with confidence >= 50, with its score."
+> "Review all changes of this user story implementation: `git diff HEAD` plus the new untracked files (`git ls-files --others --exclude-standard`) [in a repository with no commit yet (`git rev-parse --verify HEAD` fails): every untracked file, read in full]. Acceptance criteria to verify: [list ACs from plan]. Architecture decisions to respect: [the plan's `<architecture_decisions>`, or "none"]. Check for bugs, code quality, project conventions, tests that could not fail, contradictions with the architecture decisions, and whether the implementation satisfies each AC. Report every issue with confidence >= 50, with its score."
 
 Present the review findings to the user:
 ```
@@ -186,7 +219,7 @@ AC alignment:
 
 What do you want to do?
 1. Fix issues now
-2. Fix later (proceed to commit)
+2. Fix later (record them in the summary's Code Review section and continue)
 3. Skip review findings
 ════════════════════════════════════════
 ```
@@ -216,7 +249,7 @@ AC2: [criterion]
 
 If any FAIL: Report and ask how to proceed.
 
-"Verified by" may name a test only if that test was seen failing with the behavior broken (a test that never failed proves nothing). Otherwise give the actual method (build, manual check) or write `pending /test-us`.
+"Verified by" may name a test only if that test was seen failing for the reason the AC names: in the red step of step 5, on an assertion (write `[test] (red before code: [assertion that failed])`, unless the test was changed after its red run, by a review fix for instance), or with the behavior broken. A red run that failed on a missing module or import does not count. A test that never failed proves nothing. Otherwise give the actual method (build, manual check), or name the test and write `[test] (pending /test-us)`.
 
 **9. Create US-SUMMARY.md:**
 
@@ -256,9 +289,13 @@ Model: [sonnet | opus] ([reason]) [— escalated to opus for: task N, if any]
 
 [None | list deviations per rules]
 
+## Architecture Decisions
+
+[None | D#: decision or decision note added or revised, with its § in the architecture document]
+
 ## Code Review
 
-[Review verdict: APPROVE / APPROVE WITH FIXES / Skipped]
+[Review verdict: APPROVE / APPROVE WITH FIXES / REQUEST CHANGES / Skipped]
 [Issues found and resolved, if any]
 
 ---
@@ -268,13 +305,12 @@ Model: [sonnet | opus] ([reason]) [— escalated to opus for: task N, if any]
 
 **10. Update tracking files:**
 
-Update FEATURE.md - mark story complete:
-```bash
-# Read and update feature file
-cat $(dirname $(dirname $ARGUMENTS))/FEATURE.md
-```
+`/run-us` owns these updates; the hub's complete-user-story workflow only checks them.
 
-Update counts in EPIC.md and ROADMAP.md if needed.
+- The story file (`US-XXX.md`): set `status: done` in its frontmatter.
+- FEATURE.md (`$(dirname $(dirname $ARGUMENTS))/FEATURE.md`): in the story table, set the story's status to Complete with today's date, and update the totals. When every story of the feature is complete, set the feature's status to Complete and check off its acceptance criteria.
+- EPIC.md: update the feature's story and point counts; when every feature is complete, set the epic's status to Complete with the date.
+- ROADMAP.md: update the epic's progress row.
 
 **11. Report completion:**
 ```
@@ -293,9 +329,9 @@ Summary: [path to SUMMARY]
 Changes are NOT committed yet.
 
 What's next?
-1. Create & run tests for this story (/test-us)
-2. Commit this story (/commit-us)
-3. Plan next story
+1. Commit this story (/commit-us)
+2. Add tests for this story first (/test-us): edge cases, error paths, and the failure proof of any AC test marked `pending /test-us`
+3. Plan next story (after committing this one, best in a fresh session: /clear, then /plan-us <story-path>)
 4. Done for now
 ════════════════════════════════════════
 ```
@@ -313,4 +349,6 @@ What's next?
 - Tracking files updated
 - User offered test/commit options
 - Code tasks used Context7/Exa for current API references
+- Each AC test was written first and seen failing for the reason the AC names, then made to pass
+- With `architecture_doc` set: no architecture decision broken without the user's agreement, decisions taken during the build recorded as decision notes
 </success_criteria>

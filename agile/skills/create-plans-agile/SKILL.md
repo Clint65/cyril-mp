@@ -1,6 +1,6 @@
 ---
 name: create-plans-agile
-description: Create Agile project plans with Epic/Feature/User Story structure for a solo developer working with Claude. Use when the user wants to plan or break down a project, organize a backlog into epics, features and user stories, estimate or split stories with story points, create a roadmap, or pause and resume planning work with a handoff.
+description: Create Agile project plans with Epic/Feature/User Story structure for a solo developer working with Claude. Use when the user wants to plan or break down a project, organize a backlog into epics, features and user stories, estimate or split stories with story points, create a roadmap, check where the project stands and what comes next, or pause and resume planning work with a handoff. Also sets up the project's architecture decisions document and the sync of the planning to GitLab tickets.
 argument-hint: [what to plan]
 ---
 
@@ -33,7 +33,7 @@ When planning a user story, you are writing the prompt that will execute it.
 The formal workflow MUST be followed:
 1. `/plan-us <story-path>` - Creates US-XXX-PLAN.md
 2. `/run-us <plan-path>` - Executes plan, creates US-XXX-SUMMARY.md
-3. Complete story - Updates tracking documents
+3. `/run-us` also updates FEATURE.md, EPIC.md and ROADMAP.md; the complete-user-story workflow only checks them
 
 **Do NOT:**
 - Implement stories directly without a plan
@@ -74,15 +74,7 @@ See: references/checkpoints.md, references/cli-automation.md
 </principle>
 
 <principle name="deviation_rules">
-Plans are guides, not straitjackets. During execution, deviations are handled automatically:
-
-1. **Auto-fix bugs** - Broken behavior -> fix immediately, document in Summary
-2. **Auto-add missing critical** - Security/correctness gaps -> add immediately, document
-3. **Auto-fix blockers** - Can't proceed -> fix immediately, document
-4. **Ask about architectural** - Major structural changes -> stop and ask user
-5. **Log enhancements** - Nice-to-haves -> auto-log to ISSUES.md, continue
-
-All deviations documented in US-SUMMARY.md.
+Plans are guides, not straitjackets. `/run-us` holds the deviation rules: bugs, missing critical pieces and blockers are fixed and documented, architectural changes stop for the user, enhancement ideas go to ISSUES.md. Every deviation is documented in US-SUMMARY.md.
 </principle>
 
 <principle name="agile_without_ceremony">
@@ -103,7 +95,9 @@ Ship story by story. Track progress in ROADMAP.md and FEATURE.md.
 </principle>
 
 <principle name="context_awareness">
-Claude Code compacts the context automatically, so context size is not a reason to stop or hand off. Create a handoff (workflows/handoff.md) when the user pauses the work.
+A story costs a lot of context in the main conversation (above all `/run-us`: review, AC verification, summary), and Claude Code compacts it automatically when it fills, losing details. Everything a story needs lives in files (`.planning/`, the plan, the summary, the architecture document), so a fresh session loses nothing: after a story is committed, suggest starting the next one in a fresh session (`/clear`, then `/plan-us <story-path>`). Create a handoff (workflows/handoff.md) when the user pauses in the middle of a story.
+
+`/plan-us` runs as a forked subagent. When it comes back with a proposal and numbered questions, show them to the user as they are, and send the user's answers back to it with SendMessage: never answer in the user's place.
 </principle>
 
 <principle name="user_gates">
@@ -124,11 +118,19 @@ See: references/user-gates.md
 All planning artifacts are version controlled. Commit outcomes, not process.
 
 - Check for repo on invocation, offer to initialize
-- Commit only at: initialization, story completion, feature completion, handoff
-- Intermediate artifacts (US-PLAN.md, EPIC.md) NOT committed separately
-- Commit format: `feat(US-XXX): [story title]`
+- Commit at: initialization, story completion (`/commit-us`), handoff
+- Planning files (EPIC.md, FEATURE.md, stories, plans) and the tracking of a completed feature or epic go with the next story commit, not in commits of their own: those would be noise, and a `feat(F0X)` commit would trigger an empty release
+- Commit format: Angular Conventional Commits, story ID as scope: `feat(US-XXX): [story title]`
 
 See: references/git-integration.md
+</principle>
+
+<principle name="project_options">
+`.planning/config.yml` turns on two optional behaviors, per project:
+- `architecture_doc`: a document of architecture decisions that outlives the stories. Planning reads it and respects it, and every structural decision lands in it, with the user's agreement.
+- `tracker_sync`: a command that reports the planning to GitLab, run at each change of state of a story.
+
+Without the file, the skills behave as before. See: references/project-config.md
 </principle>
 
 </essential_principles>
@@ -150,7 +152,14 @@ find .planning -name ".continue-here.md" -type f 2>/dev/null
 # Check for existing artifacts
 [ -f .planning/BRIEF.md ] && echo "BRIEF: exists"
 [ -f .planning/ROADMAP.md ] && echo "ROADMAP: exists"
+
+# Project options (architecture document, tracker sync)
+cat .planning/config.yml 2>/dev/null || echo "NO_PROJECT_CONFIG"
 ```
+
+**If `tracker_sync` is set** and a current epic is known: `git fetch --quiet`, then run the sync (confirm the command with the user first, unless already confirmed in this conversation) for
+that epic, to catch merge requests opened or merged since the last session
+(references/project-config.md).
 
 **If NO_GIT_REPO detected:**
 Inline question: "No git repo found. Initialize one? (Recommended for version control)"
@@ -204,7 +213,8 @@ What would you like to do?
 3. Define more stories for current feature
 4. Create handoff (stopping for now)
 5. View progress
-6. Something else
+6. Project options (architecture document, GitLab sync)
+7. Something else
 ```
 
 **If no planning structure:**
@@ -216,33 +226,37 @@ What would you like to do?
 2. Create agile roadmap with epics
 3. Jump straight to epic/feature/story definition
 4. Get guidance on approach
+5. Project options (architecture document, GitLab sync)
 ```
 
 **Wait for response before proceeding.**
 </intake>
 
 <routing>
-| Response | Workflow |
-|----------|----------|
-| "brief", "new project", "start", 1 (no structure) | `workflows/create-brief.md` |
-| "roadmap", "epics", 2 (no structure) | `workflows/create-roadmap-agile.md` |
-| "epic", "define epic" | `workflows/create-epic.md` |
-| "feature", "define feature" | `workflows/create-feature.md` |
-| "story", "user story", "define story" | `workflows/create-user-story.md` |
-| "continue", 1 (menu without handoff) | Current story: apply the execute/run routing below |
-| "plan next", 2 (menu without handoff) | Next story without a plan: exit skill, instruct user to run `/plan-us <story-path>` |
-| "progress", 5 (menu without handoff) | Read ROADMAP.md and the current FEATURE.md, show epics, features and stories with their status, then present the menu again |
-| "plan story", "plan us" | Exit skill, instruct user to run `/plan-us <story-path>` |
-| "execute", "run", "build", "implement" | See routing logic below |
-| "handoff", "pack up", "stopping" | `workflows/handoff.md` |
-| "resume", "continue", 1 (has handoff) | `workflows/resume.md` |
-| "complete", "done", "finish story" | `workflows/complete-user-story.md` |
-| "guidance", "help" | `workflows/get-guidance.md` |
+A number answers the menu that was shown; words route the same way from any menu.
+
+| Handoff menu | Structure menu | No-structure menu | Words | Action |
+|---|---|---|---|---|
+| 1 | | | "resume" | `workflows/resume.md` |
+| 2 | | | "discard handoff" | Delete the `.continue-here.md` file, run the context scan again and show the menu that now applies |
+| 3 | 7 | | "something else" | Ask what the user wants, then route by words |
+| | 1 | | "continue" | Current story: apply the execute/run routing below |
+| | 2 | | "plan next", "plan story", "plan us" | Invoke `/plan-us <story-path>` for the next story without a plan |
+| | 3 | | "story", "user story", "define story" | `workflows/create-user-story.md` |
+| | 4 | | "handoff", "pack up", "stopping" | `workflows/handoff.md` |
+| | 5 | | "progress", "where are we", "what's next" | Read ROADMAP.md and the current FEATURE.md, show epics, features and stories with their status, then present the menu again |
+| | 6 | 5 | "options", "config", "architecture", "gitlab", "tickets" | `workflows/setup-project.md` |
+| | | 1 | "brief", "new project", "start" | `workflows/create-brief.md` |
+| | | 2 | "roadmap", "epics" | `workflows/create-roadmap-agile.md` |
+| | | 3 | "epic", "feature" | `workflows/create-epic.md` or `workflows/create-feature.md`, as the user says (a story needs its feature first) |
+| | | 4 | "guidance", "help" | `workflows/get-guidance.md` |
+| | | | "execute", "run", "build", "implement" | See routing logic below |
+| | | | "complete", "done", "finish story" | `workflows/complete-user-story.md` |
 
 **Routing for "execute/run/build/implement":**
 1. Check if US-XXX-PLAN.md exists for the story
-2. **If plan exists:** Exit skill, instruct user to run `/run-us <plan-path>`
-3. **If NO plan:** Exit skill, instruct user to run `/plan-us <story-path>` first
+2. **If plan exists:** invoke `/run-us <plan-path>`
+3. **If NO plan:** invoke `/plan-us <story-path>` first
 
 ```
 No plan found for US-XXX.
@@ -293,6 +307,7 @@ All planning artifacts go in `.planning/`:
 
 ```
 .planning/
+├── config.yml                         # Project options (optional)
 ├── BRIEF.md                           # Human vision
 ├── ROADMAP.md                         # Epic structure + tracking
 ├── ISSUES.md                          # Deferred enhancements log
@@ -331,6 +346,7 @@ All in `references/`:
 **Structure:** scope-estimation.md
 **Patterns:** checkpoints.md, cli-automation.md
 **Process:** user-gates.md, git-integration.md
+**Project options:** project-config.md (`.planning/config.yml`), architecture-decisions.md, gitlab-tracker.md
 </reference_index>
 
 <templates_index>
@@ -343,8 +359,8 @@ All in `templates/`:
 | epic.md | Epic definition |
 | feature.md | Feature definition + story list |
 | user-story.md | User story with AC |
-| us-summary.md | Story outcome (US-SUMMARY.md) |
 | continue-here.md | Context handoff format |
+| architecture.md | Architecture decisions document |
 </templates_index>
 
 <workflows_index>
@@ -357,10 +373,11 @@ All in `workflows/`:
 | create-epic.md | Define epic with features |
 | create-feature.md | Define feature with stories |
 | create-user-story.md | Define user story with AC |
-| complete-user-story.md | Mark story done, update tracking |
+| complete-user-story.md | Check a finished story is recorded everywhere |
 | handoff.md | Create context handoff for pausing |
 | resume.md | Load handoff, restore context |
 | get-guidance.md | Help decide planning approach |
+| setup-project.md | Turn on the architecture document and the GitLab sync |
 </workflows_index>
 
 <success_criteria>
@@ -372,5 +389,5 @@ Planning skill succeeds when:
 - Handoffs preserve full context for resumption
 - Deviations handled automatically per embedded rules
 - All work fully documented in US-SUMMARY.md
-- Story execution uses /run-us command (not skill invocation)
+- Stories are planned by `/plan-us` and executed by `/run-us`, never implemented from this skill
 </success_criteria>

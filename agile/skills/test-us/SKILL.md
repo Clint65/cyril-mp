@@ -97,7 +97,7 @@ Test location: [where tests will be created]
 ════════════════════════════════════════
 ```
 
-Start from the tests named in the plan's success criteria, if any.
+Start from the tests named in the plan's success criteria, if any. `/run-us` has already written the AC tests, red before green: find them in the summary's "Verified By" column and complete them (edge cases, error paths, unit tests) rather than writing them again.
 
 Proceed to create the tests.
 
@@ -185,13 +185,13 @@ For each test cited as proof of an AC:
 1. Copy the production file you will alter to the scratchpad.
 2. Break the behavior the AC describes, in the production code (remove the call, return early, invert the condition).
 3. Run that test alone: it must fail, and for the reason the AC names.
-4. Restore the file from the copy and check `git diff` on it matches what it was before.
+4. Restore the file from the copy and check it is identical to the copy (`diff`): `git diff` sees nothing in a file that was never committed.
 
-If the test still passes with the behavior broken, it does not prove the AC: fix the test (usually its setup never reaches the code path), then repeat. Tests that are not AC proofs skip this step.
+If the test still passes with the behavior broken, it does not prove the AC: fix the test (usually its setup never reaches the code path), then repeat. Tests that are not AC proofs skip this step, and so do AC tests the summary marks `(red before code)`: they were already seen failing for the AC's reason. Run the check on them anyway if you changed them in this run.
 
 **10. Update the summary:**
 
-In US-XXX-SUMMARY.md, set the "Verified By" column of each AC to the test proven in step 9, or keep the manual method, and add the test files to "Files Created/Modified".
+In US-XXX-SUMMARY.md, for each AC test you proved in step 9, set the "Verified By" column to the test and how it was seen failing (the behavior you broke), replacing its `pending /test-us` or earlier mention. Keep `(red before code: …)` for the tests step 9 skipped, and the manual method where there is one. Add to "Files Created/Modified" the test files and any source file you fixed, so `/commit-us` stages them.
 
 **11. Report success:**
 ```

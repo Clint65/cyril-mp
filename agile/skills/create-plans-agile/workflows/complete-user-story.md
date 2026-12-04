@@ -2,178 +2,70 @@
 
 <required_reading>
 **Read these files NOW:**
-1. The US-SUMMARY.md that was created
-2. Current FEATURE.md
-3. Current EPIC.md
-4. ROADMAP.md
+1. The story's US-XXX-SUMMARY.md
+2. Current FEATURE.md, EPIC.md and ROADMAP.md
 </required_reading>
 
 <purpose>
-Mark a user story as complete and update all tracking documents.
-This workflow handles the bookkeeping after story execution.
+Check that a finished story is recorded everywhere, and report the progress. `/run-us` already
+updates the tracking files when it writes the summary (its step 10); this workflow catches what it
+missed, for instance a story finished by hand or in an older version of the skills.
 </purpose>
-
-<mandatory_workflow>
-**Plan and summary are REQUIRED.** Stories must follow the formal workflow:
-
-1. `/plan-us <story-path>` - Creates US-XXX-PLAN.md
-2. `/run-us <plan-path>` - Executes plan, creates US-XXX-SUMMARY.md
-3. This workflow - Updates tracking documents
-
-Do NOT mark stories complete without plan and summary.
-</mandatory_workflow>
 
 <process>
 
 <step name="verify_summary_exists">
 ```bash
-cat .planning/EXX-name/FXX-name/US-XXX-name/US-XXX-SUMMARY.md
+ls .planning/EXX-name/FXX-name/US-XXX-name/US-XXX-SUMMARY.md
 ```
 
-**If no summary exists:**
-```
-════════════════════════════════════════
-ERROR: No summary found
-════════════════════════════════════════
-
-Story US-XXX has not been properly implemented.
-
-Required workflow:
-1. First: /plan-us <story-path>
-2. Then: /run-us <plan-path>
-3. Finally: Complete story (this workflow)
-
-Please run the planning workflow first.
-════════════════════════════════════════
-```
-
-**STOP** - Do not proceed without summary.
-
-**If summary exists:** Continue to update tracking.
+**If no summary exists:** the story is not done, since the summary is what marks it done. Tell the
+user to run `/plan-us <story-path>` if there is no plan, then `/run-us <plan-path>`, and stop.
 </step>
 
-<step name="update_feature">
-Read and update FEATURE.md:
+<step name="check_tracking">
+Check, and fix what is out of date:
+- FEATURE.md: the story is Complete in the story table, with its date (`*Completed:*` of the
+  summary); totals are right. If every story is complete, the feature is Complete.
+- EPIC.md: the feature's counts are right. If every feature is complete, the epic is Complete with
+  its date.
+- ROADMAP.md: the epic's progress row is right.
 
-```bash
-cat .planning/EXX-name/FXX-name/FEATURE.md
-```
-
-Update the story table:
-- Change status from "In progress" to "Complete"
-- Add completion date
-- Update totals
-
-```markdown
-## User Stories
-
-| ID | Story | Points | Status | Completed |
-|----|-------|--------|--------|-----------|
-| US-001 | [title] | 3 | Complete | 2025-01-15 |  <- Updated
-| US-002 | [title] | 2 | Not started | - |
-```
+List what you fixed, if anything.
 </step>
 
-<step name="check_feature_complete">
-If all stories in feature are complete:
-
-1. Update FEATURE.md status to "Complete"
-2. Check off feature-level acceptance criteria
-3. Update EPIC.md feature status
-</step>
-
-<step name="update_epic">
-Read and update EPIC.md:
-
-```bash
-cat .planning/EXX-name/EPIC.md
-```
-
-Update the feature table:
-- Update story completion counts
-- Update point counts
-- If feature complete, mark it
-
-```markdown
-## Features
-
-| ID | Feature | Stories | Points | Status |
-|----|---------|---------|--------|--------|
-| F01 | Login | 2/3 | 5/8 | In progress |  <- Updated counts
-```
-</step>
-
-<step name="check_epic_complete">
-If all features in epic are complete:
-
-1. Update EPIC.md status to "Complete"
-2. Add completion date
-3. Update ROADMAP.md epic status
-4. Consider milestone commit
-</step>
-
-<step name="update_roadmap">
-Update ROADMAP.md progress table:
-
-```bash
-cat .planning/ROADMAP.md
-```
-
-Update:
-```markdown
-## Progress
-
-| Epic | Features | Stories | Points | Status | Completed |
-|------|----------|---------|--------|--------|-----------|
-| E01: Auth | 2 | 3/5 | 8/15 | In progress | - |  <- Updated
-```
+<step name="tracker_sync">
+If `.planning/config.yml` sets `tracker_sync` and a tracking file changed, run it for this epic
+(confirm the command with the user first, unless already confirmed in this conversation), and report
+its result in one line (references/project-config.md).
 </step>
 
 <step name="report_status">
 ```
-Story US-XXX marked complete.
+Story US-XXX is complete.
 
 Progress:
 - Feature F0X: [X]/[Y] stories ([XX]/[YY] points)
 - Epic E0X: [X]/[Y] features
 - Overall: [X]/[Y] stories complete
 
-[If feature complete:]
-Feature F0X is now complete!
-
-[If epic complete:]
-Epic E0X is now complete! Consider creating a milestone.
+[If feature complete:] Feature F0X is now complete!
+[If epic complete:] Epic E0X is now complete!
 
 What's next?
-1. Plan next story
-2. View overall progress
-3. Done for now
+1. Commit the story (/commit-us)
+2. Plan next story
+3. View overall progress
+4. Done for now
 ```
+
+When an epic completes, offer to tag the release (`git tag`) if the project tags its releases.
 </step>
 
 </process>
 
-<milestone_check>
-When an epic completes, offer milestone creation:
-
-```
-Epic E0X: [Name] is complete!
-
-All features delivered:
-- F01: [name] (X stories)
-- F02: [name] (X stories)
-
-Create a milestone marker? (yes / no)
-```
-
-If yes: Run complete-milestone workflow (or equivalent)
-</milestone_check>
-
 <success_criteria>
-Story completion is recorded when:
-- [ ] US-SUMMARY.md exists (mandatory)
-- [ ] FEATURE.md story table updated
-- [ ] EPIC.md feature table updated
-- [ ] ROADMAP.md progress table updated
-- [ ] User informed of current progress
+- US-SUMMARY.md exists (otherwise the workflow stopped)
+- FEATURE.md, EPIC.md and ROADMAP.md agree with the summaries
+- User informed of current progress
 </success_criteria>

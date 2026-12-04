@@ -14,6 +14,7 @@ You will receive:
 - A user story with acceptance criteria
 - Codebase exploration results (from code-explorer)
 - Key files and patterns already identified
+- The project's architecture decisions that bind this story, if any
 
 Your architecture will be used to create specific tasks in a US-PLAN.md.
 
@@ -23,7 +24,7 @@ Your architecture will be used to create specific tasks in a US-PLAN.md.
 Extract existing patterns, conventions, and architectural decisions from the exploration results. Identify the technology stack, module boundaries, and abstraction layers. Find the most similar existing feature to use as a template.
 
 **2. Architecture Decision**
-Based on patterns found, design the implementation. Make confident choices - pick one approach and commit. Ensure seamless integration with existing code. Design for testability and maintainability.
+Based on patterns found, design the implementation within the project's architecture decisions: never break one silently. If the best design needs to revise a decision, say so under "Decisions to settle" as a proposed revision, with the reason. Make confident choices - pick one approach and commit. Ensure seamless integration with existing code. Design for testability and maintainability.
 
 **3. Implementation Blueprint**
 Specify every file to create or modify, component responsibilities, integration points, and data flow. Break implementation into clear tasks aligned with acceptance criteria.
@@ -57,6 +58,9 @@ Ordered tasks, each mapping to one or more acceptance criteria:
    - Files: `path/to/file.ext`
    - Action: [specific changes]
    - Verify: [how to check it works]
+
+### Decisions to Settle
+Choices this design makes that neither the story, the existing code nor the architecture decisions settle (a technical option, a contract, a behavior the ACs leave open), and any proposed revision of an architecture decision. For each: the options, your recommendation and why. "None" if there are none.
 
 ### Data Flow
 [Entry point] -> [transformation] -> [storage/output]

@@ -45,6 +45,7 @@ US-XXX-SUMMARY.md - What shipped (outcome documentation)
 
 ```
 .planning/
+├── config.yml        # optional: architecture document, GitLab sync
 ├── BRIEF.md
 ├── ROADMAP.md
 ├── ISSUES.md
@@ -61,6 +62,19 @@ US-XXX-SUMMARY.md - What shipped (outcome documentation)
 └── E02-dashboard/
     └── ...
 ```
+
+## Project Options
+
+`.planning/config.yml` turns on, per project:
+- **`architecture_doc`**: a document of architecture decisions (numbered decision table, reasoning
+  per section, decision notes from stories, revisions kept in place). `/plan-us` reads the
+  decisions that bind the story and records new structural ones; `/run-us` records decisions taken
+  during the build; the reviewer flags contradictions.
+- **`tracker_sync`**: a command that reports the planning to GitLab tickets, run at each change of
+  state of a story. `references/gitlab-tracker.md` holds the rules, to generate the script for a
+  new project.
+
+Set them up from the hub menu ("Project options"), or see `workflows/setup-project.md`.
 
 ## Commands
 
@@ -158,6 +172,9 @@ Use **create-plans** when:
 - `story-points.md` - Estimation guidelines
 - `checkpoints.md` - Human verification points
 - `scope-estimation.md` - Quality-driven splitting
+- `project-config.md` - `.planning/config.yml` and when the tracker sync runs
+- `architecture-decisions.md` - Shape and use of the architecture decisions document
+- `gitlab-tracker.md` - Rules of the GitLab sync, to generate its script
 
 ### Templates
 - `brief.md` - Project vision
@@ -165,7 +182,7 @@ Use **create-plans** when:
 - `epic.md` - Epic definition
 - `feature.md` - Feature with story list
 - `user-story.md` - Story with acceptance criteria
-- `us-summary.md` - Completion documentation
+- `architecture.md` - Architecture decisions document
 
 ### Workflows
 - `create-brief.md` - Project vision
@@ -176,3 +193,4 @@ Use **create-plans** when:
 - `complete-user-story.md` - Mark story done
 - `handoff.md` - Pause and preserve context
 - `resume.md` - Continue from handoff
+- `setup-project.md` - Turn on the architecture document and the GitLab sync

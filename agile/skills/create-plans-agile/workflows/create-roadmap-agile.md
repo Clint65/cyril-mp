@@ -97,8 +97,13 @@ Project initialized with Agile structure:
 What's next?
 1. Define Epic 1 in detail (features + stories)
 2. Review/adjust epics
-3. Done for now
+3. Set up project options: architecture decisions document, GitLab sync
+4. Done for now
 ```
+
+Option 3 runs `workflows/setup-project.md`. Recommend it when the project has structural choices to
+make (stack, storage, contracts between components) and `.planning/config.yml` has no
+`architecture_doc` yet.
 </step>
 
 </process>
