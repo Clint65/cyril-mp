@@ -155,29 +155,7 @@ Split:
 - "Profile validation/tests" (2 points)
 ```
 
-## Quality vs Points
-
-### The Connection
-
-Points and quality are related through context management:
-
-**Lower points (1-3):**
-- Complete in peak quality zone
-- Full attention to detail
-- Comprehensive testing
-- Clean code guaranteed
-
-**Higher points (5):**
-- Pushing toward context limits
-- Quality may start to degrade
-- Consider splitting anyway
-
-**8+ points:**
-- Will definitely hit degradation
-- Quality WILL suffer
-- Must split
-
-### The Rule
+## Small Stories
 
 **Better to have 3 two-point stories than 1 six-point story.**
 

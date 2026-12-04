@@ -47,7 +47,7 @@ If this story depends on incomplete stories, warn the user.
 
 **3. Explore the codebase:**
 
-Launch 2 `code-explorer` agents in parallel to understand the existing code relevant to this story. Each agent targets a different angle:
+When the story touches code you don't know yet, launch `code-explorer` agents to understand it. Each one re-reads the code it needs and you then read its report, so match their number to the work: none when the story touches a few files you can read yourself, one for a single area, two in parallel when there are two independent angles (similar features, and the architecture of the area):
 
 Agent 1 prompt example:
 > "Analyze the codebase for features similar to this user story: [story summary]. Trace their implementation, identify patterns, and list the 5-10 key files to read. Story acceptance criteria: [AC list]"
@@ -266,7 +266,7 @@ Review the plan before executing with /run-us [plan-path].
 - US-PLAN.md created in same directory as user story
 - 2-3 tasks defined (or story recommended for split)
 - Every AC maps to at least one task
-- Codebase explored via code-explorer agents (unless no existing code)
+- Codebase explored (via code-explorer agents where the story touches code not yet known)
 - Architecture designed via code-architect agent (unless trivial story)
 - Context references included
 - Checkpoint placement decided

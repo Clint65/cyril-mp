@@ -46,7 +46,7 @@ Use **create-plans** (regular) when:
 
 Split when:
 - More than 5 story points estimated
-- More than 4 acceptance criteria
+- More than 5 acceptance criteria
 - More than 3 tasks needed in plan
 - Multiple technical domains involved
 - Story feels "too big"
@@ -133,7 +133,7 @@ Good ACs are:
 - Focused (one behavior each)
 - Complete (cover the story scope)
 
-Target 2-4 ACs per story.
+Target 2-5 ACs per story.
 </question>
 
 </common_questions>
@@ -142,7 +142,7 @@ Target 2-4 ACs per story.
 **New to this skill? Here's how to start:**
 
 1. **Create a brief** - Define what you're building
-   `/create-plan-agile` -> select "Start new project"
+   `/create-plans-agile` -> select "Start new project"
 
 2. **Create roadmap with epics** - Define major value deliverables
    Select "Create agile roadmap"

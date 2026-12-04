@@ -304,13 +304,6 @@ What's next?
 
 </process>
 
-<context_monitoring>
-Monitor context usage during execution:
-- **25% remaining:** Note in output
-- **15% remaining:** "Context low. Completing current task, then creating handoff."
-- **10% remaining:** Auto-create handoff, stop execution
-</context_monitoring>
-
 <success_criteria>
 - All tasks executed
 - All checkpoints passed

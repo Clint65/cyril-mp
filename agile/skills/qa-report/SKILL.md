@@ -87,16 +87,7 @@ Build test mapping:
 | US-002 | - | 0 | None |
 
 **5. Execute all tests:**
-```bash
-# Run test suite with coverage if available
-npm test -- --coverage 2>&1 || \
-pytest -v --cov 2>&1 || \
-go test -v -cover ./... 2>&1 || \
-cargo test 2>&1
-
-# Capture exit code
-echo "Exit code: $?"
-```
+Run the test command of each build found in step 3 (for example `npm test -- --coverage`, `pytest --cov`, `go test -cover ./...`, `./gradlew test`), with coverage if the project has it set up, and record each command's exit code.
 
 Parse results:
 - Total tests run

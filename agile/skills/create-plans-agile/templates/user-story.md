@@ -63,6 +63,6 @@ Suggested implementation tasks (refined during planning):
 ```
 
 <guidelines_reference>
-For story format examples, AC quality guidelines, story point scale, and INVEST criteria,
-see `references/user-story-format.md`.
+For story format examples, AC quality guidelines and INVEST criteria, see `references/user-story-format.md`.
+For the story point scale, see `references/story-points.md`.
 </guidelines_reference>

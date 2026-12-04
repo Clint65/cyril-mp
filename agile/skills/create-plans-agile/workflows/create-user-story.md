@@ -52,7 +52,7 @@ Does this capture the requirements? (yes / add more / adjust)"
 </step>
 
 <step name="estimate_points">
-Present point estimate inline (see `references/user-story-format.md` for the full scale):
+Present point estimate inline (see `references/story-points.md` for the full scale):
 
 "Based on complexity, I estimate this at X points.
 Does X points feel right? (yes / adjust to Y)"
@@ -105,7 +105,7 @@ See `references/user-story-format.md` for full INVEST checklist and AC quality g
 
 **Quick checks:**
 - Story passes INVEST? If not, adjust before writing.
-- 2-4 acceptance criteria? If >5, consider splitting.
+- 2-5 acceptance criteria? If more than 5, split.
 </invest_and_ac_check>
 
 <success_criteria>

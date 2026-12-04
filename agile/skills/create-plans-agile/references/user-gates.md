@@ -44,13 +44,13 @@ Loop continues until user selects "Proceed".
 
 | Location | Gate Type | Trigger |
 |----------|-----------|---------|
-| plan-user-story | Inline | Confirm task breakdown |
-| plan-user-story | AskUserQuestion | Multiple valid approaches |
-| plan-user-story | AskUserQuestion | Decision gate before writing |
+| plan-us | Inline | Confirm task breakdown |
+| plan-us | AskUserQuestion | Multiple valid approaches |
+| plan-us | AskUserQuestion | Decision gate before writing |
 | create-user-story | AskUserQuestion | Story point estimation confirmation |
-| execute-user-story | Inline | Verification failure |
-| execute-user-story | Inline | Acceptance criteria review before proceeding |
-| execute-user-story | AskUserQuestion | Previous story had issues |
+| run-us | Inline | Verification failure |
+| run-us | Inline | Acceptance criteria review before proceeding |
+| run-us | AskUserQuestion | Previous story had issues |
 | create-epic | Inline | Confirm feature breakdown |
 | create-roadmap-agile | Inline | Confirm epic structure |
 | create-roadmap-agile | AskUserQuestion | Decision gate before writing |

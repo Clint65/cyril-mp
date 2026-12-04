@@ -14,8 +14,6 @@ so a fresh Claude session can pick up exactly where you left off.
 
 <when_to_create>
 - User says "pack it up", "stopping for now", "save my place"
-- Context window at 15% or below (offer to create)
-- Context window at 10% (auto-create)
 - Switching to different project
 </when_to_create>
 
@@ -109,19 +107,6 @@ Wait for acknowledgment before ending.
 </step>
 
 </process>
-
-<context_trigger>
-**Auto-handoff at 10% context:**
-
-When system warning shows ~20k tokens remaining:
-1. Complete current atomic operation (don't leave broken state)
-2. Create handoff automatically
-3. Tell user: "Context limit reached. Handoff created at [location]."
-4. Stop working - don't start new tasks
-
-**Warning at 15%:**
-"Context getting low (~30k remaining). Create handoff now or push through?"
-</context_trigger>
 
 <handoff_lifecycle>
 ```

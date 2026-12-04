@@ -70,7 +70,7 @@ Include:
 <step name="write_stories_option">
 Ask: "Create the user story files now? (yes / no - I'll define them later)"
 
-If yes: For each story, create `US-XXX-name.md` using templates/user-story.md
+If yes: For each story, create `US-XXX-name/US-XXX.md` using templates/user-story.md
 - Include As a/I want/So that
 - Add acceptance criteria (Given/When/Then)
 - Estimate story points

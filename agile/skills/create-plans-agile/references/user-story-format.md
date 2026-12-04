@@ -124,9 +124,9 @@ Before finalizing a story, verify it meets INVEST:
 ### Small
 - Fits in one work session
 - 1-5 story points
-- Few enough tasks to maintain quality
+- Fits in a plan of 2-3 tasks
 
-**Check:** "Can this complete without context degradation?"
+**Check:** "Can this be planned in 2-3 tasks?"
 
 ### Testable
 - Clear pass/fail criteria
@@ -138,7 +138,7 @@ Before finalizing a story, verify it meets INVEST:
 ## Acceptance Criteria Guidelines
 
 ### How Many?
-- **Target:** 2-4 acceptance criteria per story
+- **Target:** 2-5 acceptance criteria per story
 - **Minimum:** 2 (happy path + at least one edge case)
 - **Maximum:** 5 (if more, consider splitting story)
 

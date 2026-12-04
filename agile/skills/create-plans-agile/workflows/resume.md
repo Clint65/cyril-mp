@@ -111,8 +111,8 @@ If multiple `.continue-here.md` files found:
 
 ```
 Found multiple handoffs:
-1. epics/E02-dashboard/.continue-here.md (3 hours ago)
-2. epics/E01-auth/.continue-here.md (2 days ago)
+1. .planning/E02-dashboard/.continue-here.md (3 hours ago)
+2. .planning/E01-auth/.continue-here.md (2 days ago)
 
 Which one? (likely want #1, the most recent)
 ```

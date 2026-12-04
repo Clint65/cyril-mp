@@ -67,9 +67,9 @@ From the summary, extract:
 | `ci` | CI configuration (no release) |
 | `chore` | Maintenance, no production code change (no release) |
 
-**Determine scope:** Use the most specific module or area affected (e.g., `auth`, `api`, `ui`, `db`). If the story spans multiple areas, use the primary one. Include the story ID in the body, not the scope.
+**Scope:** the story ID, e.g. `feat(US-042): ...`. Use the type that fits the commit: `feat` for the story's code, `docs` for planning files committed on their own.
 
-If the story introduces a breaking change, add `!` after the scope: `feat(auth)!: remove legacy login`
+If the story introduces a breaking change, add `!` after the scope: `feat(US-042)!: remove legacy login`
 
 **3. Check git status:**
 ```bash
@@ -98,9 +98,9 @@ Present staged changes:
 Files to be committed:
 
 Planning:
-- .planning/epics/EXX/features/FXX/US-XXX-SUMMARY.md
-- .planning/epics/EXX/features/FXX/US-XXX-PLAN.md (if exists)
-- .planning/epics/EXX/features/FXX/FEATURE.md (updated)
+- .planning/EXX-name/FXX-name/US-XXX-name/US-XXX-SUMMARY.md
+- .planning/EXX-name/FXX-name/US-XXX-name/US-XXX-PLAN.md (if exists)
+- .planning/EXX-name/FXX-name/FEATURE.md (updated)
 
 Source:
 - [files from summary]
@@ -110,13 +110,13 @@ Proceed to create the commit.
 
 **5. Create commit:**
 
-Format: `<type>(<scope>): <subject>` (Angular Conventional Commits)
+Format: `<type>(US-XXX): <subject>` (Angular Conventional Commits, story ID as scope)
 
 ```bash
 git commit -m "$(cat <<'EOF'
-<type>(<scope>): <short imperative description, max 72 chars>
+<type>(US-XXX): <short description, max 72 chars>
 
-US-XXX: [Story title]
+[Story title]
 As a [user type], I want [capability] so that [benefit]
 
 Acceptance Criteria:
@@ -130,10 +130,10 @@ EOF
 ```
 
 Rules:
-- Subject line: imperative mood, no period, max 72 chars
+- Subject line: short description of what the story delivers, in the project's language, no period, max 72 chars
 - Body: blank line after subject, wrap at 100 chars
 - `BREAKING CHANGE:` footer triggers **major** release — use only when API/behavior changes break consumers
-- Scope is the affected module (e.g., `auth`, `api`), NOT the story ID
+- Scope is the story ID (`US-XXX`)
 
 **6. Confirm commit:**
 ```bash
@@ -161,8 +161,8 @@ Push with: git push
 <success_criteria>
 - Story summary located and parsed
 - Commit type correctly determined (feat/fix/refactor/etc.)
-- Scope reflects affected module, not story ID
-- Subject line: imperative, max 72 chars, no period
+- Scope is the story ID
+- Subject line: max 72 chars, no period
 - Body includes story reference and acceptance criteria
 - BREAKING CHANGE footer only when warranted
 - Commit message passes semantic-release Angular preset validation

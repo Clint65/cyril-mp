@@ -66,7 +66,7 @@ US-XXX-SUMMARY.md - What shipped (outcome documentation)
 
 | Command | Purpose |
 |---------|---------|
-| `/create-plan-agile [project]` | Invoke skill for agile planning |
+| `/create-plans-agile [project]` | Invoke skill for agile planning |
 | `/plan-us <story-path>` | Create US-PLAN.md for a user story |
 | `/run-us <plan-path>` | Execute a US-PLAN.md |
 
@@ -116,7 +116,7 @@ status: not_started
 
 ```bash
 # 1. Start agile planning
-/create-plan-agile my new project
+/create-plans-agile my new project
 
 # 2. Follow prompts to create:
 #    - Brief
@@ -154,10 +154,8 @@ Use **create-plans** when:
 ## File Reference
 
 ### References
-- `agile-terminology.md` - Key terms and definitions
 - `user-story-format.md` - How to write good stories
 - `story-points.md` - Estimation guidelines
-- `backlog-management.md` - Prioritization and ordering
 - `checkpoints.md` - Human verification points
 - `scope-estimation.md` - Quality-driven splitting
 
@@ -176,8 +174,6 @@ Use **create-plans** when:
 - `create-epic.md` - Epic with features
 - `create-feature.md` - Feature with stories
 - `create-user-story.md` - Story with AC
-- `plan-user-story.md` - Create US-PLAN
-- `execute-user-story.md` - Run US-PLAN
 - `complete-user-story.md` - Mark story done
 - `handoff.md` - Pause and preserve context
 - `resume.md` - Continue from handoff

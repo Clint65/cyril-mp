@@ -1,84 +1,17 @@
 # Scope Estimation & Quality-Driven Story Splitting
 
-User stories must maintain consistent quality from first task to last. This requires understanding the **quality degradation curve** and splitting aggressively to stay in the peak quality zone.
-
-## The Quality Degradation Curve
-
-**Critical insight:** Claude doesn't degrade at arbitrary percentages - it degrades when it *perceives* context pressure and enters "completion mode."
-
-```
-Context Usage  |  Quality Level   |  Claude's Mental State
----------------------------------------------------------
-0-30%          |  PEAK            |  "I can be thorough and comprehensive"
-               |                  |  No anxiety, full detail, best work
-
-30-50%         |  GOOD            |  "Still have room, maintaining quality"
-               |                  |  Engaged, confident, solid work
-
-50-70%         |  DEGRADING       |  "Getting tight, need to be efficient"
-               |                  |  Efficiency mode, compression begins
-
-70%+           |  POOR            |  "Running out, must finish quickly"
-               |                  |  Self-lobotomization, rushed, minimal
-```
-
-**The 40-50% inflection point:**
-
-This is where quality breaks. Claude sees context mounting and thinks "I'd better conserve now or I won't finish." Result: The classic mid-execution statement "I'll complete the remaining tasks more concisely" = quality crash.
-
-**The fundamental rule:** Stop BEFORE quality degrades, not at context limit.
-
-## Target: 50% Context Maximum
-
-**User story plans should complete within ~50% of context usage.**
-
-Why 50% not 80%?
-- Huge safety buffer
-- No context anxiety possible
-- Quality maintained from start to finish
-- Room for unexpected complexity
-- Space for iteration and fixes
-
-**If you target 80%, you're planning for failure.** By the time you hit 80%, you've already spent 40% in degradation mode.
+Small stories keep each plan, review and commit focused.
 
 ## The 2-3 Task Rule for User Stories
 
-**Each US-PLAN.md should contain 2-3 tasks maximum.**
-
-Why this number?
-
-**Task 1 (0-15% context):**
-- Fresh context
-- Peak quality
-- Comprehensive implementation
-- Full testing
-- Complete documentation
-
-**Task 2 (15-35% context):**
-- Still in peak zone
-- Quality maintained
-- Buffer feels safe
-- No anxiety
-
-**Task 3 (35-50% context):**
-- Beginning to feel pressure
-- Quality still good but managing it
-- Natural stopping point
-- Better to commit here
-
-**Task 4+ (50%+ context):**
-- DEGRADATION ZONE
-- "I'll do this concisely" appears
-- Quality crashes
-- Should have split before this
+**Each US-PLAN.md should contain 2-3 tasks maximum.** If a story needs more, split it.
 
 ## When to Split User Stories
 
 ### Always Split If:
 
-**1. More than 3 acceptance criteria**
-- Each AC typically maps to 1+ tasks
-- 4+ ACs = 4+ tasks = degradation risk
+**1. More than 5 acceptance criteria**
+- Each AC maps to at least one task, so the plan outgrows 2-3 tasks
 - Split into multiple stories
 
 **2. Story estimated at >5 points**
@@ -93,7 +26,7 @@ Bad (1 story):
 - Database schema updates
 - Frontend components
 - Integration tests
-Total: 4 domains, 1 story -> guaranteed degradation
+Total: 4 domains, 1 story -> too many tasks for one plan
 
 Good (3 stories):
 - US-001: Backend + Database (2 tasks)
@@ -103,19 +36,14 @@ Total: 3 stories, consistent quality
 ```
 
 **4. Any task with >5 file modifications**
-- Large tasks burn context fast
 - Split by file groups or logical units
 
 ### Consider Splitting If:
 
 **1. Estimated >5 files modified total**
-- Context from reading existing code
-- Context from diffs
-- Adds up faster than expected
 
 **2. Complex domains (auth, payments, data modeling)**
 - These require careful thinking
-- Burns more context per task
 - Split more aggressively
 
 **3. Any uncertainty about approach**
@@ -124,7 +52,7 @@ Total: 3 stories, consistent quality
 
 ## Story Point Guidelines
 
-See `references/user-story-format.md` for the full story point scale.
+See `references/story-points.md` for the full story point scale.
 
 **Splitting rules:**
 - If estimated >5 points, strongly consider splitting.
@@ -152,25 +80,21 @@ AC4: Login button submits form
 AC1-AC4: All in one task
   -> Task 1: Build entire login form
 
-Result: One massive task that degrades quality
+Result: One massive task, too large to plan and review as one step
 ```
 
 ## Autonomous vs Interactive Story Plans
 
-**Critical optimization:** Plans without checkpoints don't need main context.
+How `/run-us` executes each kind of plan (subagent or main context) is defined in the run-us skill.
 
 ### Autonomous Plans (No Checkpoints)
 - Contains only `type="auto"` tasks
 - No user interaction needed
-- **Execute via subagent with fresh 200k context**
-- Impossible to degrade (always starts at 0%)
-- Creates US-SUMMARY, commits, reports back
 
 ### Interactive Plans (Has Checkpoints)
 - Contains `checkpoint:human-verify` or `checkpoint:decision` tasks
 - Requires user interaction
-- Must execute in main context
-- Still target 50% context (2-3 tasks)
+- Still 2-3 tasks
 
 ## Summary
 
@@ -180,6 +104,5 @@ Result: One massive task that degrades quality
 - 2-3 tasks per US-PLAN
 - 2-5 acceptance criteria per story
 - 1-5 story points (split if >5)
-- Target 50% context usage
 
 **The rule:** If in doubt, split. Quality over consolidation. Always.

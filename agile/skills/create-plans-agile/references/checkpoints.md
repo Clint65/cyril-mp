@@ -100,11 +100,9 @@ When Claude encounters `type="checkpoint:*"`:
 
 ## Summary
 
-**The golden rule:** If Claude CAN automate it, Claude MUST automate it.
-
 **Checkpoint priority:**
 1. **checkpoint:human-verify** (90% of checkpoints) - Claude automated everything, human confirms visual/functional correctness
 2. **checkpoint:decision** (9% of checkpoints) - Human makes architectural/technology choices
 3. **checkpoint:human-action** (1% of checkpoints) - Truly unavoidable manual steps with no API/CLI
 
-**See also:** references/cli-automation.md for exhaustive list of what Claude can automate.
+**See also:** references/cli-automation.md for authentication gates.

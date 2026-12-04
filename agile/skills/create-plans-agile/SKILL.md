@@ -1,6 +1,6 @@
 ---
 name: create-plans-agile
-description: Create Agile project plans with Epic/Feature/User Story structure optimized for solo agentic development. Use when planning projects, organizing a backlog, creating user stories, defining epics or features, or using Scrum-like methodology. Triggers on requests to plan a project, structure work into stories, estimate effort with story points, create a roadmap, or manage context handoffs. Also use when the user mentions "agile", "backlog", "sprint", "user story", "epic", "feature", or wants to break down a project into deliverable increments.
+description: Create Agile project plans with Epic/Feature/User Story structure for a solo developer working with Claude. Use when the user wants to plan or break down a project, organize a backlog into epics, features and user stories, estimate or split stories with story points, create a roadmap, or pause and resume planning work with a handoff.
 argument-hint: [what to plan]
 ---
 
@@ -49,15 +49,7 @@ The formal workflow MUST be followed:
 </principle>
 
 <principle name="scope_control">
-User story plans must complete within ~50% of context usage to maintain consistent quality.
-
-**The quality degradation curve:**
-- 0-30% context: Peak quality (comprehensive, thorough, no anxiety)
-- 30-50% context: Good quality (engaged, manageable pressure)
-- 50-70% context: Degrading quality (efficiency mode, compression)
-- 70%+ context: Poor quality (rushed work)
-
-**Solution:** Each US-PLAN contains 2-3 tasks maximum. Split larger stories.
+Each US-PLAN contains 2-3 tasks maximum. Split larger stories.
 
 **Story point guidance:**
 - 1-3 points: Single US-PLAN
@@ -76,7 +68,7 @@ See: references/scope-estimation.md
 
 **Rarely needed:** `checkpoint:human-action` - Only for actions with no CLI/API
 
-**Critical rule:** If Claude CAN do it via CLI/API/tool, Claude MUST do it.
+If a step can be done through a CLI, an API or a tool, Claude does it; the human only verifies and decides.
 
 See: references/checkpoints.md, references/cli-automation.md
 </principle>
@@ -111,13 +103,7 @@ Ship story by story. Track progress in ROADMAP.md and FEATURE.md.
 </principle>
 
 <principle name="context_awareness">
-Monitor token usage via system warnings.
-
-**At 25% remaining**: Mention context getting full
-**At 15% remaining**: Pause, offer handoff
-**At 10% remaining**: Auto-create handoff, stop
-
-Never start large operations below 15% without user confirmation.
+Claude Code compacts the context automatically, so context size is not a reason to stop or hand off. Create a handoff (workflows/handoff.md) when the user pauses the work.
 </principle>
 
 <principle name="user_gates">
@@ -178,16 +164,10 @@ If yes: `git init`
 Sibling plugins in the same marketplace may ship domain expertise files that enrich planning.
 Convention: each plugin stores its agile expertise in `<plugin>/expertise/agile-planning.md`.
 
-Scan for expertise files relative to the marketplace root (three levels up from this SKILL.md):
+List them in the installed marketplaces:
 
 ```bash
-# From the marketplace root, find all agile-planning expertise files
-find "$(dirname "$(dirname "$(dirname "$(readlink -f "${SKILL_PATH:-$0}")")")")" -path "*/expertise/agile-planning.md" -type f 2>/dev/null || echo "NO_DOMAIN_EXPERTISE"
-```
-
-If that fails or returns nothing, try the known marketplace path as fallback:
-```bash
-ls ~/Documents/01_Sources/02_IA/mes-skills/*/expertise/agile-planning.md 2>/dev/null || echo "NO_DOMAIN_EXPERTISE"
+ls ~/.claude/plugins/marketplaces/*/*/expertise/agile-planning.md 2>/dev/null || echo "NO_DOMAIN_EXPERTISE"
 ```
 
 If expertise found and relevant to the project, confirm with user before loading:
@@ -250,7 +230,7 @@ What would you like to do?
 | "epic", "define epic" | `workflows/create-epic.md` |
 | "feature", "define feature" | `workflows/create-feature.md` |
 | "story", "user story", "define story" | `workflows/create-user-story.md` |
-| "plan story", "plan us" | `workflows/plan-user-story.md` |
+| "plan story", "plan us" | Exit skill, instruct user to run `/plan-us <story-path>` |
 | "execute", "run", "build", "implement" | See routing logic below |
 | "handoff", "pack up", "stopping" | `workflows/handoff.md` |
 | "resume", "continue", 1 (has handoff) | `workflows/resume.md` |
@@ -260,7 +240,7 @@ What would you like to do?
 **Routing for "execute/run/build/implement":**
 1. Check if US-XXX-PLAN.md exists for the story
 2. **If plan exists:** Exit skill, instruct user to run `/run-us <plan-path>`
-3. **If NO plan:** Redirect to `workflows/plan-user-story.md` first
+3. **If NO plan:** Exit skill, instruct user to run `/plan-us <story-path>` first
 
 ```
 No plan found for US-XXX.
@@ -347,7 +327,7 @@ All planning artifacts go in `.planning/`:
 All in `references/`:
 
 **Structure:** scope-estimation.md
-**Patterns:** context-management.md, checkpoints.md, cli-automation.md
+**Patterns:** checkpoints.md, cli-automation.md
 **Process:** user-gates.md, git-integration.md
 </reference_index>
 
@@ -376,8 +356,6 @@ All in `workflows/`:
 | create-epic.md | Define epic with features |
 | create-feature.md | Define feature with stories |
 | create-user-story.md | Define user story with AC |
-| plan-user-story.md | Create executable story prompt |
-| execute-user-story.md | Run story prompt, create summary |
 | complete-user-story.md | Mark story done, update tracking |
 | handoff.md | Create context handoff for pausing |
 | resume.md | Load handoff, restore context |
@@ -391,7 +369,6 @@ Planning skill succeeds when:
 - US-PLAN.md IS the executable prompt (not separate)
 - Hierarchy is maintained (brief -> roadmap -> epic -> feature -> story)
 - Handoffs preserve full context for resumption
-- Context limits are respected (auto-handoff at 10%)
 - Deviations handled automatically per embedded rules
 - All work fully documented in US-SUMMARY.md
 - Story execution uses /run-us command (not skill invocation)
