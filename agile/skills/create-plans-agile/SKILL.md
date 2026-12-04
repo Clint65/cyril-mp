@@ -175,7 +175,7 @@ If expertise found and relevant to the project, confirm with user before loading
 Found domain expertise: [list]. Load for planning? (Y / none)
 ```
 
-If loaded, read each expertise file and use its principles during roadmap and story creation (estimation adjustments, acceptance criteria patterns, story splitting guidance, architecture constraints).
+If loaded, read each expertise file and use its principles during roadmap and story creation (estimation adjustments, acceptance criteria patterns, story splitting guidance, architecture constraints). `/plan-us` reads the same files on its own when it writes a plan.
 If no expertise files found, skip entirely.
 </domain_expertise>
 
@@ -230,6 +230,9 @@ What would you like to do?
 | "epic", "define epic" | `workflows/create-epic.md` |
 | "feature", "define feature" | `workflows/create-feature.md` |
 | "story", "user story", "define story" | `workflows/create-user-story.md` |
+| "continue", 1 (has structure, no handoff) | Current story: apply the execute/run routing below |
+| "plan next", 2 (has structure) | Next story without a plan: exit skill, instruct user to run `/plan-us <story-path>` |
+| "progress", 5 (has structure) | Read ROADMAP.md and the current FEATURE.md, show epics, features and stories with their status, then present the menu again |
 | "plan story", "plan us" | Exit skill, instruct user to run `/plan-us <story-path>` |
 | "execute", "run", "build", "implement" | See routing logic below |
 | "handoff", "pack up", "stopping" | `workflows/handoff.md` |
@@ -246,7 +249,7 @@ What would you like to do?
 No plan found for US-XXX.
 
 Plan is required before implementation.
-Creating plan now...
+Run: /plan-us <story-path>
 ```
 
 **Critical:**

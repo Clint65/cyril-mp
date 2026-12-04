@@ -56,7 +56,6 @@ See `references/story-points.md` for the full story point scale.
 
 **Splitting rules:**
 - If estimated >5 points, strongly consider splitting.
-- If estimated >8 points, always split.
 
 ## Mapping Acceptance Criteria to Tasks
 

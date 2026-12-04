@@ -49,8 +49,6 @@ Loop continues until user selects "Proceed".
 | plan-us | AskUserQuestion | Decision gate before writing |
 | create-user-story | AskUserQuestion | Story point estimation confirmation |
 | run-us | Inline | Verification failure |
-| run-us | Inline | Acceptance criteria review before proceeding |
-| run-us | AskUserQuestion | Previous story had issues |
 | create-epic | Inline | Confirm feature breakdown |
 | create-roadmap-agile | Inline | Confirm epic structure |
 | create-roadmap-agile | AskUserQuestion | Decision gate before writing |

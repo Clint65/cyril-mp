@@ -60,7 +60,7 @@ Create inventory:
 **3. Detect test framework:**
 ```bash
 # Check for test setup
-ls package.json pyproject.toml setup.py Cargo.toml go.mod 2>/dev/null
+ls package.json pyproject.toml setup.py Cargo.toml go.mod build.gradle build.gradle.kts settings.gradle settings.gradle.kts pom.xml 2>/dev/null
 
 # Find test directories
 ls -d test/ tests/ __tests__ spec/ src/**/__tests__ 2>/dev/null

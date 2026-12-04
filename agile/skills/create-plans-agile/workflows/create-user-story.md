@@ -112,7 +112,7 @@ See `references/user-story-format.md` for full INVEST checklist and AC quality g
 User story is complete when:
 - [ ] `US-XXX-name/US-XXX.md` folder and file exist
 - [ ] Has As a/I want/So that format
-- [ ] Has 2-4 acceptance criteria (Given/When/Then)
+- [ ] Has 2-5 acceptance criteria (Given/When/Then)
 - [ ] Story points estimated (1-5, or split if larger)
 - [ ] Passes INVEST criteria
 - [ ] FEATURE.md updated with story

@@ -54,7 +54,7 @@ Read the source files mentioned in the summary to understand:
 **3. Detect test framework:**
 ```bash
 # Check for existing test setup
-ls package.json pyproject.toml setup.py Cargo.toml go.mod 2>/dev/null
+ls package.json pyproject.toml setup.py Cargo.toml go.mod build.gradle build.gradle.kts settings.gradle settings.gradle.kts pom.xml 2>/dev/null
 
 # Check for test directories
 ls -d test/ tests/ __tests__ spec/ 2>/dev/null
@@ -189,7 +189,7 @@ If the test still passes with the behavior broken, it does not prove the AC: fix
 
 **10. Update the summary:**
 
-In US-XXX-SUMMARY.md, set the "Verified By" column of each AC to the test proven in step 9, or keep the manual method.
+In US-XXX-SUMMARY.md, set the "Verified By" column of each AC to the test proven in step 9, or keep the manual method, and add the test files to "Files Created/Modified".
 
 **11. Report success:**
 ```

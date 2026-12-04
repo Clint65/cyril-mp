@@ -86,11 +86,18 @@ Check: git log --oneline -5
 
 **4. Stage relevant files:**
 ```bash
-# Stage planning files
-git add .planning/
+# Planning files of this story, and the tracking files it updated
+git add <story-dir>/ <feature-dir>/FEATURE.md
+git add .planning/ROADMAP.md .planning/ISSUES.md   # only those that exist and changed
 
-# Stage source files (based on summary's "Files Created/Modified" section)
-# Parse files from summary and stage them
+# Source and test files: those listed in the summary's "Files Created/Modified",
+# plus the test files written by /test-us (check `git status --porcelain` for them)
+```
+
+Leave out other stories' files, QA-REPORT.md and `.continue-here.md`. If `git status` shows other changes you cannot attribute to this story, list them and ask before staging.
+
+```bash
+git status --short
 ```
 
 Present staged changes:
@@ -104,6 +111,9 @@ Planning:
 
 Source:
 - [files from summary]
+
+Tests:
+- [test files]
 ```
 
 Proceed to create the commit.

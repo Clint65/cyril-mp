@@ -39,11 +39,17 @@ Parse:
 
 **2. Check dependencies:**
 ```bash
-# Check what stories are complete in this feature
-ls $(dirname $ARGUMENTS)/US-*-SUMMARY.md 2>/dev/null
+# Stories of this feature that have a SUMMARY (complete)
+ls $(dirname $(dirname $ARGUMENTS))/US-*/US-*-SUMMARY.md 2>/dev/null
 ```
 
 If this story depends on incomplete stories, warn the user.
+
+**2b. Domain expertise:**
+```bash
+ls ~/.claude/plugins/marketplaces/*/*/expertise/agile-planning.md 2>/dev/null || echo "NO_DOMAIN_EXPERTISE"
+```
+Read the files whose domain matches the project (for example ThingWorx), and apply them when designing, splitting and estimating the tasks.
 
 **3. Explore the codebase:**
 
@@ -228,7 +234,20 @@ Omit if story is non-technical.]
 </technical_research>
 
 <tasks>
-[2-3 tasks with maps-to attributes. Reference architecture blueprint and technical_research in task instructions.]
+<!-- 2-3 tasks. run-us reads `type` to choose how to execute, and `<verify>` to check each task. -->
+<task type="auto" maps-to="AC1">
+  <name>Task 1: [action-oriented name]</name>
+  <files>[files to create/modify]</files>
+  <action>[specific instructions, referencing the architecture and technical_research]</action>
+  <verify>[command or check proving the task works]</verify>
+  <done>[completion criteria, maps to AC1]</done>
+</task>
+
+<task type="checkpoint:human-verify" gate="blocking">  <!-- only where step 8 placed one -->
+  <what-built>[what was built]</what-built>
+  <how-to-verify>[numbered steps for the user]</how-to-verify>
+  <resume-signal>Type "approved" or describe issues</resume-signal>
+</task>
 </tasks>
 
 <verification>
