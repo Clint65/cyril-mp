@@ -72,7 +72,9 @@ column is only the example of databox-things.
 - **A feature or an epic is closed** when its `**Status:**` line says so (✅, Complete, Done, or the
   project's word), unless it starts with 🚧 (in progress or reopened), **and** all its stories are
   closed by the merge rule above. `/run-us` marks a feature complete as soon as its last summary is
-  written, before the merge: without this second condition the Epic would close first.
+  written, before the merge: without this second condition the Epic would close first. A story
+  marked deferred in its feature's table (Deferred, Différée…) does not hold its feature open: it
+  stays an open Issue in the backlog.
 - **Issue status**, first match wins: closed → Done; an open merge request whose source branch
   carries `US-XXX` (extract the IDs from the branch name, so US-27 never matches US-277) → In review;
   a commit carrying `US-XXX` → In progress; a `US-XXX-PLAN.md` → Ready; otherwise → Backlog.
