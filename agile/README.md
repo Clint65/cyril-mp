@@ -1,0 +1,322 @@
+# agile-planning
+
+Un plugin Claude Code pour mener un projet story par story avec Claude : on découpe le projet en
+épopées, features et user stories, puis Claude planifie, code, teste et commite chaque story, en
+s'arrêtant aux moments où votre avis compte.
+
+Tout est écrit dans des fichiers Markdown du dossier `.planning/` du projet. C'est la mémoire du
+projet : une nouvelle session de Claude la relit et repart de là où on s'est arrêté.
+
+## Sommaire
+
+1. [Installation](#installation)
+2. [Les idées à connaître](#les-idées-à-connaître)
+3. [Les commandes](#les-commandes)
+4. [Démarrer un projet](#démarrer-un-projet)
+5. [Le cycle d'une story](#le-cycle-dune-story)
+6. [Les options du projet](#les-options-du-projet-décisions-darchitecture-et-gitlab)
+7. [Bonnes pratiques](#bonnes-pratiques)
+8. [Questions fréquentes](#questions-fréquentes)
+
+## Installation
+
+Dans Claude Code :
+
+```
+/plugin marketplace add Clint65/cyril-mp
+/plugin install agile-planning@cyril-mp
+```
+
+Relancez Claude Code (ou tapez `/reload-plugins`). Pour mettre à jour plus tard :
+`/plugin marketplace update cyril-mp`.
+
+Pré-requis :
+- un dépôt git dans le projet (`/run-us` lit le diff pour la revue de code, `/commit-us` livre la
+  story en commit) ; si le projet n'en a pas, la skill propose `git init` ;
+- pour la synchronisation GitLab (facultative) : `glab` installé et connecté (`glab auth status`).
+
+## Les idées à connaître
+
+### La hiérarchie
+
+```
+BRIEF.md            la vision du projet : quoi, pour qui, pourquoi
+└─ ROADMAP.md       la liste des épopées
+   └─ EPIC.md       une épopée (E01) : un gros morceau de valeur, 2 à 4 features
+      └─ FEATURE.md une feature (F01) : une fonctionnalité cohérente, 2 à 5 stories
+         └─ US-001.md            une user story : « En tant que… je veux… afin de… »
+            ├─ US-001-PLAN.md    le plan d'exécution (les tâches que Claude va faire)
+            └─ US-001-SUMMARY.md le bilan (ce qui a été livré, testé, décidé)
+```
+
+Sur le disque :
+
+```
+.planning/
+├── config.yml              options du projet (facultatif)
+├── BRIEF.md
+├── ROADMAP.md
+├── ISSUES.md               améliorations repérées en route, pour plus tard
+└── E01-authentification/
+    ├── EPIC.md
+    └── F01-connexion/
+        ├── FEATURE.md
+        └── US-001-connexion-email/
+            ├── US-001.md
+            ├── US-001-PLAN.md
+            └── US-001-SUMMARY.md
+```
+
+### Une user story
+
+Un récit et des critères d'acceptation (AC) au format Given/When/Then. Les AC sont la définition de
+« terminé » : chacun sera vérifié par un test ou par vous.
+
+```markdown
+---
+id: US-001
+feature: F01
+epic: E01
+points: 3
+status: not_started
+---
+
+# User Story: Connexion par email
+
+**As a** utilisateur inscrit
+**I want** me connecter avec mon email et mon mot de passe
+**So that** j'accède à mon compte
+
+### AC1: Connexion valide
+- **Given** je suis sur la page de connexion avec des identifiants valides
+- **When** je clique sur « Se connecter »
+- **Then** j'arrive sur le tableau de bord
+```
+
+Le statut avance tout seul : `not_started` → `planned` (`/plan-us`) → `in_progress` → `done`
+(`/run-us`).
+
+### Les points
+
+| Points | Taille | Ordre de grandeur | Que faire |
+|---|---|---|---|
+| 1 | triviale | < 1 h | on y va |
+| 2 | petite | 1-2 h | normal |
+| 3 | moyenne | une demi-journée | normal |
+| 5 | grosse | une journée | envisager de la découper |
+| 8 | trop grosse | 1-2 jours | **à découper** |
+
+Une story doit tenir dans une session de Claude : au-delà de 5 points, la qualité baisse en fin de
+session.
+
+## Les commandes
+
+Chaque commande s'écrit avec ou sans le préfixe du plugin : `/plan-us` ou
+`/agile-planning:plan-us`.
+
+| Commande | Quand | Ce qu'elle fait |
+|---|---|---|
+| `/create-plans-agile [quoi]` | pour démarrer, savoir où on en est, découper | Le **hub** : regarde l'état du projet et propose un menu (créer le brief, la roadmap, une épopée, des stories ; voir l'avancement ; faire une pause ; options du projet) |
+| `/plan-us <story>` | une story est prête | Explore le code, propose une architecture, **vous pose ses questions**, écrit `US-XXX-PLAN.md` |
+| `/run-us <plan>` | le plan est validé | Code la story tâche par tâche (test d'abord), vérifie lui-même, fait une revue de code, écrit `US-XXX-SUMMARY.md` |
+| `/test-us <story>` | après `/run-us`, si on veut plus de tests | Ajoute les cas limites et les erreurs, corrige le code si un test échoue |
+| `/commit-us <story>` | la story est finie | Commit au format Conventional Commits (`feat(US-001): …`) avec les bons fichiers |
+| `/qa-report [E01 \| F01 \| all]` | de temps en temps | Lance tous les tests et dit quelles stories et quels AC sont prouvés, non prouvés ou manquants |
+
+`<story>` est le chemin du fichier de la story, `<plan>` celui du plan, par exemple
+`.planning/E01-auth/F01-login/US-001-connexion-email/US-001.md`. On peut aussi parler normalement
+(« planifie la US-002 », « on reprend ») : Claude retrouve la bonne commande.
+
+## Démarrer un projet
+
+```
+/create-plans-agile une application de suivi des interventions
+```
+
+Le hub propose :
+
+```
+1. Start new project (create brief)
+2. Create agile roadmap with epics
+3. Jump straight to epic/feature/story definition
+4. Get guidance on approach
+5. Project options (architecture document, GitLab sync)
+```
+
+Le parcours conseillé : **1** (Claude vous interroge pour écrire le brief), puis la roadmap, puis la
+première épopée, sa première feature et ses stories. Claude propose, vous validez à chaque étape :
+il ne crée rien de structurant sans votre accord.
+
+Inutile de tout détailler d'avance : découpez la première feature en stories, les suivantes
+viendront quand vous y arriverez.
+
+## Le cycle d'une story
+
+```
+/plan-us ──► vous répondez aux questions ──► /run-us ──► vous vérifiez ──► /commit-us ──► /clear
+                                                │
+                                                └──► /test-us (facultatif)
+```
+
+### 1. Planifier : `/plan-us`
+
+```
+/plan-us .planning/E01-auth/F01-login/US-001-connexion-email/US-001.md
+```
+
+Claude lit la story, explore le code concerné, fait concevoir une architecture, puis revient vers
+vous avec :
+- sa proposition d'architecture ;
+- des **questions numérotées, chacune avec sa recommandation** :
+
+  ```
+  Q1. Où stocker la session ?  Recommandation : cookie httpOnly, parce que…
+  Q2. …
+  ```
+
+Répondez simplement : « Q1 ok, Q2 plutôt X ». Une fois d'accord, il écrit `US-XXX-PLAN.md` et
+passe la story à `planned`.
+
+> `/plan-us` tourne dans un sous-agent (« fork ») pour ne pas encombrer la conversation : vous voyez
+> ses questions relayées par la session principale, et vos réponses lui sont renvoyées. C'est
+> normal. Si Claude répond à votre place, dites-le-lui : il doit vous poser la question.
+
+### 2. Coder : `/run-us`
+
+```
+/run-us .planning/E01-auth/F01-login/US-001-connexion-email/US-001-PLAN.md
+```
+
+Pour chaque tâche, Claude écrit **d'abord le test de l'AC et vérifie qu'il échoue** (rouge), puis
+le code qui le fait passer (vert). Un test qu'on n'a jamais vu échouer ne prouve rien.
+
+Aux **checkpoints** prévus par le plan, Claude vérifie d'abord lui-même : il lance les commandes et,
+si un navigateur est disponible (Claude in Chrome ou le navigateur de l'application Claude), ouvre
+la page, clique, remplit les formulaires et prend des captures. Il ne vous laisse que ce qu'il ne
+peut pas juger (l'aspect, le matériel).
+
+À la fin : une revue de code par un agent dédié (vous choisissez de corriger maintenant, plus tard
+ou pas), puis `US-XXX-SUMMARY.md`, qui dit pour chaque AC comment il a été vérifié. Claude propose
+alors :
+
+```
+1. Commit this story (/commit-us)
+2. Add tests for this story first (/test-us)
+3. Plan next story (after committing this one, best in a fresh session)
+4. Done for now
+```
+
+### 3. Compléter les tests : `/test-us` (facultatif)
+
+Ajoute les cas limites et les chemins d'erreur, et prouve que les tests attrapent un vrai bug (il
+casse le code exprès, vérifie que le test échoue, puis restaure). Utile pour une story sensible.
+
+### 4. Commiter : `/commit-us`
+
+Commit unique avec un message Conventional Commits : `feat` pour une fonctionnalité, `fix` pour une
+correction… Le type compte si le projet publie avec semantic-release (`feat` = version mineure,
+`fix` = correctif). Il commite les fichiers de la story, ses fichiers de suivi (FEATURE.md,
+ROADMAP.md…) et le code listé dans le bilan, jamais ceux d'une autre story.
+
+Il ne pousse pas et n'ouvre pas de merge request : c'est vous qui le faites.
+
+### 5. Repartir à neuf : `/clear`
+
+Une story consomme beaucoup de contexte. Avant la suivante, tapez `/clear`, puis `/plan-us` sur la
+story suivante. Rien n'est perdu : tout est dans `.planning/`.
+
+### Faire une pause au milieu d'une story
+
+`/create-plans-agile`, puis « Create handoff ». Claude écrit `.continue-here.md` (où on en est, ce
+qui reste, les décisions prises) et le commite (`chore(US-XXX): pause at task 2/4`). Pour reprendre,
+relancez `/create-plans-agile` : il trouve la pause et propose de reprendre.
+
+## Les options du projet (décisions d'architecture et GitLab)
+
+Deux options facultatives, réglées par projet dans `.planning/config.yml`, depuis le hub (« Project
+options ») :
+
+```yaml
+# Document des décisions d'architecture
+architecture_doc: "docs/ARCHITECTURE.md"
+
+# Commande de synchronisation des tickets GitLab ; {epic} est remplacé par l'épopée (E01)
+tracker_sync: "python3 tools/planning-gitlab/report.py --epopee {epic}"
+```
+
+### Le document des décisions d'architecture
+
+Un document unique qui garde **chaque choix structurant et sa raison** : un tableau numéroté (D1,
+D2…), une section par sujet, les questions encore ouvertes. Pourquoi : sans lui, chaque story
+redécide (ou contredit) ce qu'une story précédente avait tranché.
+
+- `/plan-us` lit les décisions qui concernent la story, et vous propose d'ajouter celles qu'elle
+  tranche (vous validez les lignes avant qu'il les écrive).
+- `/run-us` note les décisions prises en codant, et s'arrête pour vous demander si le code devait
+  contredire une décision existante.
+- La revue de code signale ce qui contredit une décision.
+
+Une décision qui change n'est pas effacée : elle est révisée sur place (« Révisé le … »), pour
+garder l'historique.
+
+### La synchronisation GitLab
+
+Recopie `.planning/` dans GitLab : une épopée et une feature deviennent des Epics, une story une
+Issue (titre, récit, AC, poids = points, label `type::feature`/`type::fix`, dates, jalon, statut).
+`.planning/` reste la référence : on ne modifie pas les tickets à la main, la correction serait
+écrasée au passage suivant.
+
+| Dans le projet | Statut de l'Issue |
+|---|---|
+| story créée | Backlog |
+| `US-XXX-PLAN.md` écrit | Ready |
+| premier commit `US-XXX` | In progress |
+| merge request ouverte sur une branche qui contient `US-XXX` | In review |
+| merge request fusionnée (le SUMMARY est sur la branche d'intégration) | Done, ticket fermé |
+
+Une feature (ou une épopée) se ferme quand son `FEATURE.md` (ou `EPIC.md`) la dit terminée **et**
+que toutes ses stories sont fermées ; une story marquée différée dans le tableau de la feature ne
+la retient pas.
+
+La synchro est lancée par les commandes aux moments où une story change d'état. Claude vous demande
+une fois par conversation de confirmer la commande avant de l'exécuter.
+
+**Mettre en place la synchro dans un nouveau projet** : hub → « Project options » → GitLab. Claude
+vérifie `glab`, vous demande les chemins GitLab (groupe des Epics, projet des Issues, Epic parent),
+lit les identifiants (statuts, jalons) et écrit le script, en copiant celui d'un autre projet s'il
+existe (`tools/planning-gitlab/report.py` de databox-things) ou d'après la description des règles
+du plugin. Il le lance d'abord **à blanc** (il affiche ce qu'il ferait), puis pour de vrai sur une
+épopée, après votre accord.
+
+## Bonnes pratiques
+
+- **Une story = une session.** `/clear` après chaque `/commit-us`.
+- **Répondez aux questions de `/plan-us`.** C'est là que se prennent les décisions ; un plan
+  validé trop vite se paie au `/run-us`.
+- **Gardez les stories petites** (3 points ou moins de préférence).
+- **Lisez le bilan** (`US-XXX-SUMMARY.md`) avant de commiter : il dit ce qui a été vérifié, par quoi,
+  et ce qui reste à vérifier par vous.
+- **Ne modifiez pas les tickets GitLab à la main** : corrigez `.planning/` et relancez la synchro.
+- **Écart au plan** : Claude corrige seul les bugs et les oublis évidents et les note dans le bilan ;
+  il s'arrête et vous demande pour tout changement d'architecture ou de périmètre.
+
+## Questions fréquentes
+
+**Où en est le projet ?** `/create-plans-agile`, option « View progress ». Pour l'état des tests,
+`/qa-report`.
+
+**J'ai une idée d'amélioration en cours de story.** Dites-la : Claude la note dans
+`.planning/ISSUES.md` au lieu d'élargir la story en cours.
+
+**La story est trop grosse.** Demandez au hub de la découper (« découpe la US-004 ») ; il propose
+deux ou trois stories plus petites.
+
+**Je veux modifier un plan avant de lancer `/run-us`.** Éditez `US-XXX-PLAN.md` ou demandez à Claude
+de le faire : `/run-us` exécute le plan tel qu'il est écrit.
+
+**Claude a répondu à ma place aux questions de `/plan-us`.** Ça ne doit pas arriver : dites-le-lui,
+il renverra la question.
+
+**La synchro GitLab a échoué.** La story continue : la commande sera relancée au prochain changement
+d'état. Vérifiez `glab auth status`, puis relancez-la à la main en mode à blanc (option décrite dans
+le README du script) pour voir ce qu'elle ferait.

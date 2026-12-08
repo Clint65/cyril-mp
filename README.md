@@ -20,14 +20,16 @@ Planification agile avec structure Epic/Feature/User Story, optimisée pour le d
 
 | Skill | Commande | Description |
 |-------|----------|-------------|
-| create-plans-agile | `/agile-planning:create-plans-agile [projet]` | Planification agile complète (brief, roadmap, epics, features, stories) |
-| plan-us | `/agile-planning:plan-us <story-path>` | Creer un plan d'execution (US-PLAN.md) pour une user story |
-| run-us | `/agile-planning:run-us <plan-path>` | Executer un plan US-PLAN.md |
-| test-us | `/agile-planning:test-us <story-path>` | Tester une user story completee |
-| commit-us | `/agile-planning:commit-us <story-path>` | Commiter une user story avec format git conventionnel |
-| qa-report | `/agile-planning:qa-report [scope]` | Generer un rapport QA sur la couverture des stories |
+| create-plans-agile | `/create-plans-agile [projet]` | Le hub : brief, roadmap, épopées, features, stories, avancement, pause, options du projet |
+| plan-us | `/plan-us <story-path>` | Créer le plan d'exécution (US-PLAN.md) d'une story, après vos réponses à ses questions |
+| run-us | `/run-us <plan-path>` | Coder la story (test d'abord), la vérifier, la relire, écrire son bilan |
+| test-us | `/test-us <story-path>` | Compléter les tests d'une story terminée |
+| commit-us | `/commit-us <story-path>` | Commiter une story au format Conventional Commits |
+| qa-report | `/qa-report [scope]` | Rapport QA : tests lancés, AC prouvés ou non |
 
-Options par projet, dans `.planning/config.yml` (menu « Project options » de `create-plans-agile`) : un document de décisions d'architecture lu et tenu à jour par la planification, et la synchronisation des tickets GitLab à chaque changement d'état d'une story.
+Options par projet, dans `.planning/config.yml` : un document de décisions d'architecture, et la synchronisation des tickets GitLab.
+
+**Guide d'utilisation : [`agile/README.md`](agile/README.md)** (le cycle d'une story, les options, les bonnes pratiques).
 
 ### databox-query
 
