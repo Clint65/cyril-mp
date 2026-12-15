@@ -153,13 +153,20 @@ For `type="checkpoint:human-verify"`:
 
 **Check it yourself first.** Most checkpoint steps are things you can do: start the app, call the API with `curl`, read the logs, and, with a browser, open the page, follow the steps, look at the layout at phone width, read the console and the network calls. Doing them yourself catches the obvious failures before the user spends time on them, and turns the checkpoint into a review of evidence rather than a to-do list.
 
+**Hand the checks to a verifier subagent.** Screenshots, page reads and server logs are heavy (a screenshot alone costs over a thousand tokens), and this conversation only needs their verdict. Spawn one Agent (general-purpose) per checkpoint with the checkpoint's `<what-built>` and `<how-to-verify>`, how to start the project (from the plan or the README), and this protocol:
+
 1. Sort the steps of `<how-to-verify>`: those a command can check (start, `curl`, logs, files), those that need a page in a browser, and those only the user can judge (taste, hardware, a native app). For page steps, look for a browser tool: Claude in Chrome (`mcp__claude-in-chrome__*`) or the desktop app's built-in browser (`mcp__Claude_Browser__*`). If they are deferred, load the ones you need in one ToolSearch call. Without a browser, page steps stay with the user.
 2. Start what the steps need (dev server, API) in the background, note its PID, and wait until it answers. In a browser, open a new tab rather than reusing one of the user's.
-3. Follow each step you can: run the commands and keep their output; in the browser, navigate, click, fill forms, resize the window to phone width when the story is about responsive layout, take a screenshot of each state the steps name, and read the console for errors. Do not click anything that opens a browser dialog (alert, confirm): it blocks the browser tools.
+3. Follow each step you can: run the commands; in the browser, navigate, click, fill forms, resize the window to phone width when the story is about responsive layout, take a screenshot of each state the steps name, and read the console for errors. Do not click anything that opens a browser dialog (alert, confirm): it blocks the browser tools.
 4. Stop what you started, by PID or port, never with a pattern that could kill the user's own processes.
-5. Fix what failed if it is within the task (Rule 1), and check again.
+5. Do not change the project's files: verify and report.
+6. Report, for each step: checked, failed, or left to the user; one line of evidence (the decisive line of a command output, what a screenshot shows, the console errors); and say whether a browser tool was available.
 
-Then show the checkpoint with what you verified, step by step, with the command outputs and screenshots, and what is left to the user (what you could not check, or a judgment only they can make). The user still approves: your checks inform the decision, they do not replace it.
+When it returns:
+- A step failed and the fix is within the task (Rule 1): fix it the way the task was built (the execution subagent in Strategies A and B, this conversation in C), then send the verifier back on the failed steps only.
+- It had no browser (no tool, or the extension not connected) and one is available now, for instance after the user reconnected it: send the verifier back on the page steps only. Follow them yourself only if a verifier cannot reach a browser you can reach.
+
+Then show the checkpoint with what was verified, step by step, with its evidence lines, and what is left to the user (what could not be checked, or a judgment only they can make). If the user wants to see a page, take that screenshot here. The user still approves: the checks inform the decision, they do not replace it.
 
 ```
 ════════════════════════════════════════
@@ -172,7 +179,7 @@ I built: [what-built content]
 
 [If you checked steps yourself:]
 Checked:
-- [step]: [result: command output or screenshot]
+- [step]: [result: its evidence line]
 Left to you:
 - [what you could not check, or "nothing: a quick look is enough"]
 

@@ -193,7 +193,9 @@ le code qui le fait passer (vert). Un test qu'on n'a jamais vu échouer ne prouv
 Aux **checkpoints** prévus par le plan, Claude vérifie d'abord lui-même : il lance les commandes et,
 si un navigateur est disponible (Claude in Chrome ou le navigateur de l'application Claude), ouvre
 la page, clique, remplit les formulaires et prend des captures. Il ne vous laisse que ce qu'il ne
-peut pas juger (l'aspect, le matériel).
+peut pas juger (l'aspect, le matériel). Cette vérification se fait dans un sous-agent, qui ne
+renvoie qu'un verdict et une preuve par étape : les captures n'encombrent pas la conversation.
+Pour voir une page, demandez-la : Claude en fait la capture.
 
 À la fin : une revue de code par un agent dédié (vous choisissez de corriger maintenant, plus tard
 ou pas), puis `US-XXX-SUMMARY.md`, qui dit pour chaque AC comment il a été vérifié. Claude propose
