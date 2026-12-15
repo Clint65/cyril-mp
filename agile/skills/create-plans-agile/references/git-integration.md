@@ -15,7 +15,8 @@ other types none.
 | User story completed | `feat(US-XXX): …` (or the type that fits) | `/commit-us`, which owns the format and what is staged |
 | Handoff created | `chore(US-XXX): pause at task [X]/[Y]` | handoff workflow |
 | EPIC.md, FEATURE.md, US-XXX.md, US-XXX-PLAN.md created | none of their own | They go with the next story commit |
-| Feature or epic completed | none of its own | Its tracking files (FEATURE.md, EPIC.md, ROADMAP.md) go with the commit of the story that completed it: a separate `feat(F0X)` commit would trigger a release with nothing in it |
+| Last story of a feature completed | none of its own | The feature goes to `Review`; its tracking files go with the story commit |
+| Feature reviewed | `docs(F0X): feature review` | review-feature workflow. Never `feat(F0X)`: it would trigger a release with nothing in it |
 
 A `docs(US-XXX)` commit of planning files alone (a plan, new stories) is fine when no story commit
 follows soon, for instance at the end of a session; otherwise let them ride with the next story.

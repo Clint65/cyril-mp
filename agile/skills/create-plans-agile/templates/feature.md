@@ -7,7 +7,7 @@ Copy for `.planning/EXX-name/FXX-name/FEATURE.md`:
 
 **Feature ID:** F0X (within E0X)
 **Epic:** E0X - [Epic Name]
-**Status:** Not Started | In Progress | Complete
+**Status:** Not Started | In Progress | Review | Complete
 
 ## Description
 
@@ -62,7 +62,11 @@ Feature is complete when:
 `/run-us` updates FEATURE.md:
 - When it starts a story: story status "In progress"
 - When it completes a story: status "Complete", with the date
-- When the last story completes: feature status, feature-level ACs checked off
+- When the last story completes: feature status `Review`, feature-level ACs left unchecked
+
+The feature review (workflows/review-feature.md) checks the feature-level ACs against the app,
+adds a `## Feature Review` section (date, criterion, result, evidence) after them, and sets the
+status to `Complete ([date])`.
 
 ```markdown
 ## User Stories

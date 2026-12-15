@@ -315,8 +315,8 @@ Model: [sonnet | opus] ([reason]) [— escalated to opus for: task N, if any]
 `/run-us` owns these updates; the hub's complete-user-story workflow only checks them.
 
 - The story file (`US-XXX.md`): set `status: done` in its frontmatter.
-- FEATURE.md (`$(dirname $(dirname $ARGUMENTS))/FEATURE.md`): in the story table, set the story's status to Complete with today's date, and update the totals. When every story of the feature is complete, set the feature's status to Complete and check off its acceptance criteria.
-- EPIC.md: update the feature's story and point counts; when every feature is complete, set the epic's status to Complete with the date.
+- FEATURE.md (`$(dirname $(dirname $ARGUMENTS))/FEATURE.md`): in the story table, set the story's status to Complete with today's date, and update the totals. When every story of the feature is complete, set the feature's status to `Review`, not Complete, and leave its acceptance criteria unchecked: the feature review (`/create-plans-agile review F0X`) checks them against the application and completes the feature.
+- EPIC.md: update the feature's story and point counts. The epic's status changes only with the feature review.
 - ROADMAP.md: update the epic's progress row.
 
 **11. Report completion:**
@@ -339,6 +339,8 @@ What's next?
 1. Commit this story (/commit-us)
 2. Add tests for this story first (/test-us): edge cases, error paths, and the failure proof of any AC test marked `pending /test-us`
 3. Plan next story (after committing this one, best in a fresh session: /clear, then /plan-us <story-path>)
+[If this was the last story of the feature, instead of 3:]
+3. Review the feature (after committing this one, in a fresh session: /clear, then /create-plans-agile review F0X)
 4. Done for now
 ════════════════════════════════════════
 ```

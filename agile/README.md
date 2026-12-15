@@ -14,9 +14,10 @@ projet : une nouvelle session de Claude la relit et repart de là où on s'est a
 3. [Les commandes](#les-commandes)
 4. [Démarrer un projet](#démarrer-un-projet)
 5. [Le cycle d'une story](#le-cycle-dune-story)
-6. [Les options du projet](#les-options-du-projet-décisions-darchitecture-et-gitlab)
-7. [Bonnes pratiques](#bonnes-pratiques)
-8. [Questions fréquentes](#questions-fréquentes)
+6. [La fin d'une feature](#la-fin-dune-feature)
+7. [Les options du projet](#les-options-du-projet-décisions-darchitecture-et-gitlab)
+8. [Bonnes pratiques](#bonnes-pratiques)
+9. [Questions fréquentes](#questions-fréquentes)
 
 ## Installation
 
@@ -116,7 +117,7 @@ Chaque commande s'écrit avec ou sans le préfixe du plugin : `/plan-us` ou
 
 | Commande | Quand | Ce qu'elle fait |
 |---|---|---|
-| `/create-plans-agile [quoi]` | pour démarrer, savoir où on en est, découper | Le **hub** : regarde l'état du projet et propose un menu (créer le brief, la roadmap, une épopée, des stories ; voir l'avancement ; faire une pause ; options du projet) |
+| `/create-plans-agile [quoi]` | pour démarrer, savoir où on en est, découper | Le **hub** : regarde l'état du projet et propose un menu (créer le brief, la roadmap, une épopée, des stories ; voir l'avancement ; **revoir une feature terminée** ; faire une pause ; options du projet) |
 | `/plan-us <story>` | une story est prête | Explore le code, propose une architecture, **vous pose ses questions**, écrit `US-XXX-PLAN.md` |
 | `/run-us <plan>` | le plan est validé | Code la story tâche par tâche (test d'abord), vérifie lui-même, fait une revue de code, écrit `US-XXX-SUMMARY.md` |
 | `/test-us <story>` | après `/run-us`, si on veut plus de tests | Ajoute les cas limites et les erreurs, corrige le code si un test échoue |
@@ -233,6 +234,33 @@ story suivante. Rien n'est perdu : tout est dans `.planning/`.
 qui reste, les décisions prises) et le commite (`chore(US-XXX): pause at task 2/4`). Pour reprendre,
 relancez `/create-plans-agile` : il trouve la pause et propose de reprendre.
 
+## La fin d'une feature
+
+Chaque story prouve ses propres critères. Mais une feature a aussi les siens (« Acceptance Criteria
+(Feature Level) » dans `FEATURE.md`), qui portent sur l'ensemble : le parcours complet, ce que les
+stories ne rendent possible qu'ensemble. Personne ne les vérifiait.
+
+Quand la dernière story d'une feature est finie, la feature passe donc à l'état **Review**, pas
+encore Complete. Commitez la story, tapez `/clear`, puis :
+
+```
+/create-plans-agile review F02
+```
+
+(ou `/create-plans-agile`, qui propose « Review feature F02 » en première option). La revue :
+
+1. **relit les bilans des stories** : les critères d'acceptation restés ouverts sont listés, et
+   vous décidez de les fermer d'abord ou de les noter dans `ISSUES.md` ;
+2. **vérifie les critères de la feature dans l'application**, par un sous-agent (commandes,
+   navigateur), et vous laisse ce qu'il ne peut pas juger (matériel, autre machine, appréciation) ;
+   pour un critère en échec, elle propose une story de correction, une ligne dans `ISSUES.md` ou une
+   correction du critère ;
+3. **regarde la feature suivante** à la lumière de ce qu'on vient d'apprendre : stories devenues
+   inutiles, trop grosses, contraires à une décision, ou manquantes ; vous validez chaque changement ;
+4. **termine la feature** : section « Feature Review » dans `FEATURE.md` (critère, résultat,
+   preuve), statut Complete, épopée et roadmap à jour, synchro GitLab (c'est là que la feature se
+   ferme dans GitLab), et commit `docs(F02): feature review`.
+
 ## Les options du projet (décisions d'architecture et GitLab)
 
 Deux options facultatives, réglées par projet dans `.planning/config.yml`, depuis le hub (« Project
@@ -276,7 +304,8 @@ Issue (titre, récit, AC, poids = points, label `type::feature`/`type::fix`, dat
 | merge request ouverte sur une branche qui contient `US-XXX` | In review |
 | merge request fusionnée (le SUMMARY est sur la branche d'intégration) | Done, ticket fermé |
 
-Une feature (ou une épopée) se ferme quand son `FEATURE.md` (ou `EPIC.md`) la dit terminée **et**
+Une feature (ou une épopée) se ferme quand son `FEATURE.md` (ou `EPIC.md`) la dit terminée, donc
+après la revue de feature, **et**
 que toutes ses stories sont fermées ; une story marquée différée dans le tableau de la feature ne
 la retient pas.
 

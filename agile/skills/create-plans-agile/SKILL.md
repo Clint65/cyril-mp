@@ -1,7 +1,7 @@
 ---
 name: create-plans-agile
-description: Create Agile project plans with Epic/Feature/User Story structure for a solo developer working with Claude. Use when the user wants to plan or break down a project, organize a backlog into epics, features and user stories, estimate or split stories with story points, create a roadmap, check where the project stands and what comes next, or pause and resume planning work with a handoff. Also sets up the project's architecture decisions document and the sync of the planning to GitLab tickets.
-argument-hint: [what to plan]
+description: Create Agile project plans with Epic/Feature/User Story structure for a solo developer working with Claude. Use when the user wants to plan or break down a project, organize a backlog into epics, features and user stories, estimate or split stories with story points, create a roadmap, check where the project stands and what comes next, review a feature whose stories are all done (check its criteria against the app, then complete it), or pause and resume planning work with a handoff. Also sets up the project's architecture decisions document and the sync of the planning to GitLab tickets.
+argument-hint: [what to plan, or "review F0X"]
 ---
 
 <essential_principles>
@@ -119,7 +119,7 @@ All planning artifacts are version controlled. Commit outcomes, not process.
 
 - Check for repo on invocation, offer to initialize
 - Commit at: initialization, story completion (`/commit-us`), handoff
-- Planning files (EPIC.md, FEATURE.md, stories, plans) and the tracking of a completed feature or epic go with the next story commit, not in commits of their own: those would be noise, and a `feat(F0X)` commit would trigger an empty release
+- Planning files (EPIC.md, FEATURE.md, stories, plans) go with the next story commit, not in commits of their own: those would be noise, and a `feat(F0X)` commit would trigger an empty release. The one exception is the feature review, committed as `docs(F0X): feature review` (no release)
 - Commit format: Angular Conventional Commits, story ID as scope: `feat(US-XXX): [story title]`
 
 See: references/git-integration.md
@@ -209,6 +209,8 @@ Current story: US-XXX - [name]
 
 What would you like to do?
 1. Continue current story
+   [If the current feature is at Review (all its stories done), instead:]
+1. Review feature F0X (check its criteria against the app, then complete it)
 2. Plan next story
 3. Define more stories for current feature
 4. Create handoff (stopping for now)
@@ -241,6 +243,7 @@ A number answers the menu that was shown; words route the same way from any menu
 | 2 | | | "discard handoff" | Delete the `.continue-here.md` file, run the context scan again and show the menu that now applies |
 | 3 | 7 | | "something else" | Ask what the user wants, then route by words |
 | | 1 | | "continue" | Current story: apply the execute/run routing below |
+| | 1 (feature at Review) | | "review", "review feature", "revue" | `workflows/review-feature.md` |
 | | 2 | | "plan next", "plan story", "plan us" | Invoke `/plan-us <story-path>` for the next story without a plan |
 | | 3 | | "story", "user story", "define story" | `workflows/create-user-story.md` |
 | | 4 | | "handoff", "pack up", "stopping" | `workflows/handoff.md` |
@@ -344,7 +347,7 @@ All planning artifacts go in `.planning/`:
 All in `references/`:
 
 **Structure:** scope-estimation.md
-**Patterns:** checkpoints.md, cli-automation.md
+**Patterns:** checkpoints.md, cli-automation.md, verification.md (checks by a verifier subagent)
 **Process:** user-gates.md, git-integration.md
 **Project options:** project-config.md (`.planning/config.yml`), architecture-decisions.md, gitlab-tracker.md
 </reference_index>
@@ -374,6 +377,7 @@ All in `workflows/`:
 | create-feature.md | Define feature with stories |
 | create-user-story.md | Define user story with AC |
 | complete-user-story.md | Check a finished story is recorded everywhere |
+| review-feature.md | Check a finished feature's criteria against the app, look ahead, complete it |
 | handoff.md | Create context handoff for pausing |
 | resume.md | Load handoff, restore context |
 | get-guidance.md | Help decide planning approach |

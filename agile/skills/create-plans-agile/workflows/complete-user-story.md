@@ -26,9 +26,9 @@ user to run `/plan-us <story-path>` if there is no plan, then `/run-us <plan-pat
 <step name="check_tracking">
 Check, and fix what is out of date:
 - FEATURE.md: the story is Complete in the story table, with its date (`*Completed:*` of the
-  summary); totals are right. If every story is complete, the feature is Complete.
-- EPIC.md: the feature's counts are right. If every feature is complete, the epic is Complete with
-  its date.
+  summary); totals are right. If every story is complete, the feature is at `Review` (not Complete: the
+  feature review completes it).
+- EPIC.md: the feature's counts are right.
 - ROADMAP.md: the epic's progress row is right.
 
 List what you fixed, if anything.
@@ -49,8 +49,8 @@ Progress:
 - Epic E0X: [X]/[Y] features
 - Overall: [X]/[Y] stories complete
 
-[If feature complete:] Feature F0X is now complete!
-[If epic complete:] Epic E0X is now complete!
+[If the feature is now at Review:] All stories of F0X are done: review the feature next
+(/clear, then /create-plans-agile review F0X).
 
 What's next?
 1. Commit the story (/commit-us)
@@ -59,7 +59,6 @@ What's next?
 4. Done for now
 ```
 
-When an epic completes, offer to tag the release (`git tag`) if the project tags its releases.
 </step>
 
 </process>

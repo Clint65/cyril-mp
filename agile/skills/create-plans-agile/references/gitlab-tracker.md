@@ -71,8 +71,9 @@ column is only the example of databox-things.
   SUMMARY must be on `origin/<integration branch>` (`git ls-tree` on that ref). Run `git fetch` first.
 - **A feature or an epic is closed** when its `**Status:**` line says so (✅, Complete, Done, or the
   project's word), unless it starts with 🚧 (in progress or reopened), **and** all its stories are
-  closed by the merge rule above. `/run-us` marks a feature complete as soon as its last summary is
-  written, before the merge: without this second condition the Epic would close first. A story
+  closed by the merge rule above. A feature waits at `Review` after its last story, and the feature
+  review sets it Complete, possibly before the last merge request is merged: without this second
+  condition the Epic would close first. A story
   marked deferred in its feature's table (Deferred, Différée…) does not hold its feature open: it
   stays an open Issue in the backlog.
 - **Issue status**, first match wins: closed → Done; an open merge request whose source branch
