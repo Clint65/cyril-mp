@@ -21,6 +21,10 @@ and runs the application.
 <process>
 
 <step name="find_feature">
+If the user asks only for the retro ("retro F0X"), on a feature already `Complete` or still at
+`Review`: go straight to the `retro` step, then to `commit`. The criteria are not checked again and
+the status does not change.
+
 Use the feature the user named. Otherwise look for features at `Review`:
 
 ```bash
@@ -93,9 +97,10 @@ expensive than it had to be. Offer it in one line; skip it if the user declines.
 
 Hand the reading to one subagent (general-purpose), so the summaries stay out of this conversation.
 Give it the feature's folder, and ask it to read, for each story: the summary (Deviations, Code
-Review, Execution with any model escalation, the "Verified By" column), the plan's task count, and
-the story's commits (`git log --oneline --all --grep 'US-XXX'`: fix commits after the feature
-commit, review fixes); plus the ISSUES.md entries added during the feature, the project's rule files
+Review, Execution with any model escalation, the "Verified By" column): this is where the fixes the
+review and the tests asked for are recorded, since `/commit-us` makes one commit per story; the
+plan's task count; and the story's commits (`git log --oneline --all --grep 'US-XXX'`), for their
+size and for any fix commit after them; plus the ISSUES.md entries added during the feature, the project's rule files
 (`CLAUDE.md`, `CONTRIBUTING.md`, a coding standards file) and its check commands (lint, typecheck,
 test scripts, pre-commit hooks, CI jobs). It reports findings, each with its evidence (story,
 section, commit) and the destination below, most costly first, and changes nothing.
@@ -107,14 +112,17 @@ section, commit) and the destination below, most costly first, and changes nothi
 | Something every session needs from the start (where things are, a command to run) | One short line in `CLAUDE.md`, ideally a pointer to the doc that holds the detail: it is loaded into every session, so it stays small |
 | A structural choice made along the way and not recorded | The architecture document (references/architecture-decisions.md) |
 | A missing piece of information: logs the agent could not see, a service it could not reach, a server it found stale | The project's docs or a script (how to start it, where the logs are) |
-| Estimates far from the work done, for a kind of story | A note for the next estimates; the refinement below uses it |
+| Estimates far from the work done, for a kind of story | A line in a project file the whole team reads (the conventions, or ROADMAP.md), never Claude's own memory, which stays on one machine; the refinement below uses it |
 | A defect of the agile-planning skills themselves | Shown to the user as feedback on the plugin; nothing written in the project |
 
-Show the findings numbered, each with its evidence, its destination and a recommendation:
+Show the findings numbered. Open each one with a plain sentence anyone in the team understands: what
+goes wrong, and what it cost during the feature. The evidence and the technical cause come after.
 
 ```
 Retro F0X:
-1. [what happened] ([evidence]) → [destination]: [proposed change]. Recommended: [yes | no, because…]
+1. [The problem in plain words, and what it cost.]
+   Why: [technical cause] ([evidence])
+   → [destination]: [proposed change]. Recommended: [yes | no, because…]
 2. …
 Plugin feedback: [defects of the skills, or "none"]
 ```

@@ -1,7 +1,7 @@
 ---
 name: create-plans-agile
 description: Create Agile project plans with Epic/Feature/User Story structure for a solo developer working with Claude. Use when the user wants to plan or break down a project, organize a backlog into epics, features and user stories, estimate or split stories with story points, create a roadmap, check where the project stands and what comes next, review a feature whose stories are all done (check its criteria against the app, hold a short retro on how it was built, then complete it), or pause and resume planning work with a handoff. Also sets up the project's architecture decisions document and the sync of the planning to GitLab tickets.
-argument-hint: [what to plan, or "review F0X"]
+argument-hint: [what to plan, or "review F0X", or "retro F0X"]
 ---
 
 <essential_principles>
@@ -243,7 +243,7 @@ A number answers the menu that was shown; words route the same way from any menu
 | 2 | | | "discard handoff" | Delete the `.continue-here.md` file, run the context scan again and show the menu that now applies |
 | 3 | 7 | | "something else" | Ask what the user wants, then route by words |
 | | 1 | | "continue" | Current story: apply the execute/run routing below |
-| | 1 (feature at Review) | | "review", "review feature", "revue", "retro" | `workflows/review-feature.md` |
+| | 1 (feature at Review) | | "review", "review feature", "revue", "retro F0X" (the retro alone, also on a Complete feature) | `workflows/review-feature.md` |
 | | 2 | | "plan next", "plan story", "plan us" | Invoke `/plan-us <story-path>` for the next story without a plan |
 | | 3 | | "story", "user story", "define story" | `workflows/create-user-story.md` |
 | | 4 | | "handoff", "pack up", "stopping" | `workflows/handoff.md` |

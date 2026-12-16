@@ -268,7 +268,9 @@ encore Complete. Commitez la story, tapez `/clear`, puis :
    - un choix structurant non écrit → le document d'architecture ;
    - un défaut du plugin lui-même → il vous le signale, sans rien écrire dans le projet.
 
-   Vous acceptez ou refusez chaque proposition ; ce qui demande un vrai travail devient une story ;
+   Vous acceptez ou refusez chaque proposition ; ce qui demande un vrai travail devient une story.
+   On peut aussi la faire seule, après coup, sur une feature déjà terminée :
+   `/create-plans-agile retro F02` ;
 4. **regarde la feature suivante** à la lumière de ce qu'on vient d'apprendre : stories devenues
    inutiles, trop grosses, contraires à une décision, ou manquantes ; vous validez chaque changement ;
 5. **termine la feature** : sections « Feature Review » et « Retro » dans `FEATURE.md`, statut
