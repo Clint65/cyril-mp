@@ -153,12 +153,18 @@ For `type="checkpoint:human-verify"`:
 
 **Check it yourself first.** Most checkpoint steps are things you can do: start the app, call the API with `curl`, read the logs, and, with a browser, open the page, follow the steps, look at the layout at phone width, read the console and the network calls. Doing them yourself catches the obvious failures before the user spends time on them, and turns the checkpoint into a review of evidence rather than a to-do list.
 
-**Hand the checks to a verifier subagent.** Screenshots, page reads and server logs are heavy (a screenshot alone costs over a thousand tokens), and this conversation only needs their verdict. Spawn one Agent (general-purpose) per checkpoint with the checkpoint's `<what-built>` and `<how-to-verify>`, how to start the project (from the plan or the README), and this protocol:
+**Hand the checks to a verifier subagent.** Screenshots, page reads and server logs are heavy (a screenshot alone costs over a thousand tokens), and this conversation only needs their verdict. Spawn one Agent (general-purpose) per checkpoint with the checkpoint's `<what-built>` and `<how-to-verify>`, how to start the project (from the plan or the README), and the protocol below.
+
+**Before spawning it, settle what it cannot ask about.** The verifier cannot talk to the user, so check its prerequisites here:
+- **What is already running.** List the listening ports and the containers (`lsof -nP -iTCP -sTCP:LISTEN`, `docker ps`). A server the steps need may already run, started by the user: if it started before the changes it must show (its start time against the files changed, or an image built before them), it is stale. Never stop a process you did not start: ask the user to restart it, or for permission to restart it yourself.
+- **A login.** If the application asks for one, the verifier uses the user's own browser session and never types a password: ask the user to be logged in before you spawn it.
+
+Then brief it:
 
 1. Sort the steps of `<how-to-verify>`: those a command can check (start, `curl`, logs, files), those that need a page in a browser, and those only the user can judge (taste, hardware, a native app). For page steps, look for a browser tool: Claude in Chrome (`mcp__claude-in-chrome__*`) or the desktop app's built-in browser (`mcp__Claude_Browser__*`). If they are deferred, load the ones you need in one ToolSearch call. Without a browser, page steps stay with the user.
-2. Start what the steps need (dev server, API) in the background, note its PID, and wait until it answers. In a browser, open a new tab rather than reusing one of the user's.
-3. Follow each step you can: run the commands; in the browser, navigate, click, fill forms, resize the window to phone width when the story is about responsive layout, take a screenshot of each state the steps name, and read the console for errors. Do not click anything that opens a browser dialog (alert, confirm): it blocks the browser tools.
-4. Stop what you started, by PID or port, never with a pattern that could kill the user's own processes.
+2. Start what the steps need and is not running yet (dev server, API) in the background, on a port the user is not using, note its PID, and wait until it answers. In a browser, open a new tab rather than reusing one of the user's. If a login page shows, stop there and report it: never type a password.
+3. Follow each step you can: run the commands; in the browser, navigate, click, fill forms, resize the window to phone width when the story is about responsive layout (note its size first, with `window.outerWidth` and `window.outerHeight`, to restore it), take a screenshot of each state the steps name, and read the console for errors. Do not click anything that opens a browser dialog (alert, confirm): it blocks the browser tools.
+4. Stop what you started, by PID or port, never with a pattern that could kill the user's own processes. Put the browser window back to its size and close your tab.
 5. Do not change the project's files: verify and report.
 6. Report, for each step: checked, failed, or left to the user; one line of evidence (the decisive line of a command output, what a screenshot shows, the console errors); and say whether a browser tool was available.
 

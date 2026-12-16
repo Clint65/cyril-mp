@@ -221,7 +221,11 @@ correction… Le type compte si le projet publie avec semantic-release (`feat` =
 `fix` = correctif). Il commite les fichiers de la story, ses fichiers de suivi (FEATURE.md,
 ROADMAP.md…) et le code listé dans le bilan, jamais ceux d'une autre story.
 
-Il ne pousse pas et n'ouvre pas de merge request : c'est vous qui le faites.
+Si les règles du projet (`CONTRIBUTING.md`, `CLAUDE.md`) demandent une branche par story, par exemple
+`feature/US-XXX-sujet` à partir de `dev`, il la crée avant de commiter. Il ne pousse pas et n'ouvre
+pas de merge request : c'est vous qui le faites, ou Claude si vous le lui demandez.
+
+Inutile de taper la commande : répondre « 1 » au menu de `/run-us`, ou dire « commit », la lance.
 
 ### 5. Repartir à neuf : `/clear`
 

@@ -1,8 +1,7 @@
 ---
 name: commit-us
-description: Commit a completed user story with proper Angular Conventional Commits git message format. Use when the user wants to commit a story, save story progress to git, or create a structured commit for a user story. Triggers on "commit story", "save story", or after testing a story.
+description: Commit a completed user story with proper Angular Conventional Commits git message format, on the branch the project's rules ask for. Use when the user asks to commit a story, including when they pick the commit option of /run-us's menu or say "commit" after a story is done. Triggers on "commit story", "commit", "save story". It commits locally and never pushes.
 argument-hint: <story-path>
-disable-model-invocation: true
 allowed-tools:
   - Read
   - Bash
@@ -83,6 +82,13 @@ The story may have already been committed.
 
 Check: git log --oneline -5
 ```
+
+**3b. Branch:**
+
+Read the project's branch rules: `CONTRIBUTING.md`, `CLAUDE.md`, or the guide they point to (`grep -n -i "branch\|branche" CONTRIBUTING.md CLAUDE.md 2>/dev/null`).
+- They ask for a branch per story (for example `feature/US-XXX-short-subject` from `dev`) and the current branch is the integration branch (`dev`, `main`): create that branch from here with `git switch -c`, named as the rules say, the subject taken from the story's folder name. The changes come along.
+- The current branch is already the story's branch, or the rules say nothing: commit on the current branch.
+- The current branch belongs to another story: stop and ask.
 
 **4. Stage relevant files:**
 ```bash
@@ -188,5 +194,6 @@ Next story: start it in a fresh session to keep the context small
 - Body includes story reference and acceptance criteria
 - BREAKING CHANGE footer only when warranted
 - Commit message passes semantic-release Angular preset validation
+- Committed on the branch the project's rules ask for, never pushed
 - Commit hash reported
 </success_criteria>
