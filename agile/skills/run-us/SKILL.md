@@ -351,15 +351,16 @@ Changes are NOT committed yet.
 
 What's next?
 1. Commit this story (/commit-us)
-2. Add tests for this story first (/test-us): edge cases, error paths, and the failure proof of any AC test marked `pending /test-us`
-3. Plan next story (after committing this one, best in a fresh session: /clear, then /plan-us <story-path>)
-[If this was the last story of the feature, instead of 3:]
-3. Review the feature (after committing this one, in a fresh session: /clear, then /create-plans-agile review F0X)
-4. Done for now
+2. Commit, push and open the merge request (/commit-us, then push and merge request)
+3. Add tests for this story first (/test-us): edge cases, error paths, and the failure proof of any AC test marked `pending /test-us`
+4. Plan next story (after committing this one, best in a fresh session: /clear, then /plan-us <story-path>)
+[If this was the last story of the feature, instead of 4:]
+4. Review the feature (after committing this one, in a fresh session: /clear, then /create-plans-agile review F0X)
+5. Done for now
 ════════════════════════════════════════
 ```
 
-**Do NOT auto-commit.** User decides when to commit via `/commit-us`.
+**Do NOT auto-commit.** User decides when to commit via `/commit-us`. With option 2, tell `/commit-us` that the user asked to push and open the merge request: their choice in this menu is the request that allows it.
 
 </process>
 

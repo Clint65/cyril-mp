@@ -224,10 +224,16 @@ ROADMAP.md…) et le code listé dans le bilan, jamais ceux d'une autre story.
 Si les règles du projet (`CONTRIBUTING.md`, `CLAUDE.md`) demandent une branche par story, par exemple
 `feature/US-XXX-sujet` à partir de `dev`, `/plan-us` la crée dès la planification (en repartant de
 `dev` à jour si la story précédente est fusionnée, ou en vous demandant si elle ne l'est pas encore) ;
-`/run-us` vérifie qu'on est dessus avant d'écrire du code, et `/commit-us` en dernier recours. Il ne pousse pas et n'ouvre
-pas de merge request : c'est vous qui le faites, ou Claude si vous le lui demandez.
+`/run-us` vérifie qu'on est dessus avant d'écrire du code, et `/commit-us` en dernier recours.
 
-Inutile de taper la commande : répondre « 1 » au menu de `/run-us`, ou dire « commit », la lance.
+Inutile de taper la commande, le menu de fin de `/run-us` la lance :
+- **1** : commit seulement ; vous poussez et ouvrez la merge request vous-même ;
+- **2** : commit, push et merge request vers la branche d'intégration (`glab` ou `gh`), puis synchro
+  GitLab (la story passe « In review »). Claude ne fusionne jamais : c'est vous, une fois le pipeline
+  vert.
+
+Choisir 2 dans le menu est votre demande explicite : le mode automatique de Claude Code laisse alors
+passer le push. Une règle écrite dans un fichier ou une mémoire ne suffit pas, il bloquerait le push.
 
 ### 5. Repartir à neuf : `/clear`
 

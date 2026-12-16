@@ -1,6 +1,6 @@
 ---
 name: commit-us
-description: Commit a completed user story with proper Angular Conventional Commits git message format, on the branch the project's rules ask for. Use when the user asks to commit a user story finished by /run-us (a US-XXX-SUMMARY.md with uncommitted changes), including when they pick the commit option of /run-us's menu or say "commit" right after it. Triggers on "commit story", "commit US-XXX", "save story". Not for commits unrelated to a user story. It commits locally and never pushes.
+description: Commit a completed user story with proper Angular Conventional Commits git message format, on the branch the project's rules ask for. Use when the user asks to commit a user story finished by /run-us (a US-XXX-SUMMARY.md with uncommitted changes), including when they pick the commit option of /run-us's menu or say "commit" right after it. Triggers on "commit story", "commit US-XXX", "save story". Not for commits unrelated to a user story. It pushes and opens the merge request only when the user asked for it (option 2 of /run-us's menu, "commit and push", "commit, push and MR").
 argument-hint: <story-path>
 allowed-tools:
   - Read
@@ -167,6 +167,12 @@ git log -1 --oneline
 
 If `.planning/config.yml` sets `tracker_sync`, run it for the story's epic (the story becomes In progress with its first commit) and keep its one-line result for the report. If it fails, say so and go on. If the sync changed `.planning/gitlab-tickets.json` (new tickets), tell the user it must be committed with the next story.
 
+**6c. Push and merge request (only when the user asked for them):** the user chose "commit, push and open the merge request" (option 2 of `/run-us`'s menu) or said so in their own words. A rule in a memory or a project file is not that request: without it, stop after the commit and give the push command in the report.
+- `git push -u origin <branch>` (or `git push` when the branch already has an upstream).
+- Open the merge request towards the integration branch the project's rules name (`dev`, `main`), with the forge's CLI: `glab mr create --source-branch <branch> --target-branch <integration> --title "<commit subject>" --description "<story title and its ACs>" --yes` for GitLab, `gh pr create --base <integration> --title … --body …` for GitHub. If a merge request already exists for the branch, give its link instead. Without the CLI, or if it fails, give the link the push printed.
+- With `tracker_sync`, run it again: the story goes In review.
+- Never merge: the user merges once the pipeline is green.
+
 **7. Report success:**
 ```
 ════════════════════════════════════════
@@ -179,9 +185,10 @@ Story: [title]
 Files committed: [N]
 Branch: [current branch]
 
-Push with: git push [-u origin <branch>, when this commit created the branch]
+[Pushed: no → Push with: git push [-u origin <branch>, when the branch is new]
+ Pushed: yes → Merge request: [link] (merge it once the pipeline is green)]
 [With tracker_sync: Tracker: [one-line result]
-After opening the merge request, rerun: [tracker_sync command] (the story goes In review)]
+ Not pushed: after opening the merge request, rerun: [tracker_sync command] (the story goes In review)]
 
 Next story: start it in a fresh session to keep the context small
 (everything is in the files): /clear, then /plan-us [next story path]
@@ -199,5 +206,6 @@ Next story: start it in a fresh session to keep the context small
 - BREAKING CHANGE footer only when warranted
 - Commit message passes semantic-release Angular preset validation
 - Committed on the branch the project's rules ask for, never pushed
+- Pushed and merge request opened only when the user asked for it, never merged
 - Commit hash reported
 </success_criteria>
