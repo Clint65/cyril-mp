@@ -11,7 +11,8 @@
 Close a feature whose stories are all done. Each story proved its own acceptance criteria; nobody has
 yet checked the feature's own criteria, which are about the whole: the path from end to end, what
 the stories only make possible together. `/run-us` leaves a finished feature at `Review` for that
-reason, and this workflow brings it to `Complete`.
+reason, and this workflow brings it to `Complete`. On the way, it looks back at how the feature was
+built (the retro) and ahead at the next feature, while what it taught is fresh.
 
 Run it in a fresh session (`/clear`) after the last story is committed: it reads several summaries
 and runs the application.
@@ -85,12 +86,62 @@ In FEATURE.md:
 Write in FEATURE.md's language.
 </step>
 
+<step name="retro">
+Look back at how the feature was built, to improve the environment Claude works in for the next ones:
+not the code, which the review just covered, but what made the work slower, riskier or more
+expensive than it had to be. Offer it in one line; skip it if the user declines.
+
+Hand the reading to one subagent (general-purpose), so the summaries stay out of this conversation.
+Give it the feature's folder, and ask it to read, for each story: the summary (Deviations, Code
+Review, Execution with any model escalation, the "Verified By" column), the plan's task count, and
+the story's commits (`git log --oneline --all --grep 'US-XXX'`: fix commits after the feature
+commit, review fixes); plus the ISSUES.md entries added during the feature, the project's rule files
+(`CLAUDE.md`, `CONTRIBUTING.md`, a coding standards file) and its check commands (lint, typecheck,
+test scripts, pre-commit hooks, CI jobs). It reports findings, each with its evidence (story,
+section, commit) and the destination below, most costly first, and changes nothing.
+
+| What came up | Where the fix goes |
+|---|---|
+| The same mechanical mistake, twice or more (an import shape, a banned API, a naming or file-location rule, a format) | An automated check: a rule in the project's linter, a pre-commit hook or a CI job, whichever its existing checks make cheapest. A check that exists but is not wired, or silently broken, is the finding. A project with no check at all is a finding of its own |
+| A judgement the review kept catching (consistency across files, a pattern to follow) | A rule in the file the code-reviewer agent reads: the project's conventions (`CONTRIBUTING.md`, a coding standards file), or `CLAUDE.md` if that is where its rules live |
+| Something every session needs from the start (where things are, a command to run) | One short line in `CLAUDE.md`, ideally a pointer to the doc that holds the detail: it is loaded into every session, so it stays small |
+| A structural choice made along the way and not recorded | The architecture document (references/architecture-decisions.md) |
+| A missing piece of information: logs the agent could not see, a service it could not reach, a server it found stale | The project's docs or a script (how to start it, where the logs are) |
+| Estimates far from the work done, for a kind of story | A note for the next estimates; the refinement below uses it |
+| A defect of the agile-planning skills themselves | Shown to the user as feedback on the plugin; nothing written in the project |
+
+Show the findings numbered, each with its evidence, its destination and a recommendation:
+
+```
+Retro F0X:
+1. [what happened] ([evidence]) → [destination]: [proposed change]. Recommended: [yes | no, because…]
+2. …
+Plugin feedback: [defects of the skills, or "none"]
+```
+
+**STOP and wait.** Apply only what the user accepts. A finding that needs real work (writing a lint
+rule, wiring a CI job) becomes a story or an ISSUES.md entry rather than work done here. Record a
+short section in FEATURE.md after "Feature Review":
+
+```markdown
+## Retro
+
+*Held: [YYYY-MM-DD]*
+
+- [change applied, and where] / [entry or story created]
+- Declined: [finding] ([reason, if given])
+```
+
+No finding worth a change is a fine answer: write it in one line.
+</step>
+
 <step name="refine_next">
 Look ahead while what the feature taught is fresh. Read the next feature of the epic (or of the
 roadmap) and its stories, and check them against:
 - the decisions taken during this feature (decision notes in the architecture document, the
   summaries' "Architecture Decisions"): a story that now contradicts one, or is already done by one;
-- what the summaries learned: deviations, estimates far from the work done, pieces found missing;
+- what the summaries and the retro learned: deviations, estimates far from the work done, pieces
+  found missing;
 - ISSUES.md entries added during this feature that belong in the next one.
 
 Propose numbered changes, each with a recommendation: re-estimate, split, merge, drop, add a story,
@@ -115,14 +166,15 @@ epic, close in the tracker. Report its result in one line.
 </step>
 
 <step name="commit">
-Offer to commit the review (references/git-integration.md):
+Offer to commit the review (references/git-integration.md), unless the project's rules say planning
+files go with the next story's merge request: then say they wait there.
 
 ```
 docs(F0X): feature review
 ```
 
 Stage FEATURE.md, EPIC.md, ROADMAP.md, ISSUES.md, the stories created or changed by the refinement,
-and `.planning/gitlab-tickets.json` if the sync changed it. The type `docs` triggers no release.
+the files the retro changed, and `.planning/gitlab-tickets.json` if the sync changed it. The type `docs` triggers no release.
 
 When the epic is now complete, offer to tag the release (`git tag`) if the project tags its releases.
 </step>
@@ -133,6 +185,7 @@ Feature F0X: [Complete | still at Review]
 
 Criteria: [X]/[Y] met[, [N] left in ISSUES.md]
 Stories: [N], [open ACs or "all ACs proven"]
+Retro: [N] changes applied[, plugin feedback: …] | skipped
 Next feature: [changes applied, or "no change needed"]
 [If epic complete:] Epic E0X is now complete!
 
@@ -149,5 +202,6 @@ What's next?
 - Every feature-level criterion is met, settled by the user, or listed as remaining
 - FEATURE.md records the review with its evidence
 - The feature is Complete only when nothing remains, and EPIC.md and ROADMAP.md agree
+- The retro's findings were shown with their evidence, and only the accepted ones applied
 - The next feature was looked at, or the user declined
 </success_criteria>

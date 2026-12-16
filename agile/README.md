@@ -259,11 +259,22 @@ encore Complete. Commitez la story, tapez `/clear`, puis :
    navigateur), et vous laisse ce qu'il ne peut pas juger (matériel, autre machine, appréciation) ;
    pour un critère en échec, elle propose une story de correction, une ligne dans `ISSUES.md` ou une
    correction du critère ;
-3. **regarde la feature suivante** à la lumière de ce qu'on vient d'apprendre : stories devenues
+3. **fait une courte rétro** (facultative) : un sous-agent relit les bilans, les commits et
+   `ISSUES.md` pour trouver ce qui a ralenti ou coûté cher, et propose où le corriger :
+   - une erreur mécanique répétée → une vérification automatique (règle de lint, hook, job de CI) ;
+   - un point que la revue de code relève souvent → une règle dans le fichier de conventions du
+     projet (`CONTRIBUTING.md`, ou `CLAUDE.md` si c'est là que sont ses règles) ;
+   - une information utile à chaque session → une ligne courte dans `CLAUDE.md` ;
+   - un choix structurant non écrit → le document d'architecture ;
+   - un défaut du plugin lui-même → il vous le signale, sans rien écrire dans le projet.
+
+   Vous acceptez ou refusez chaque proposition ; ce qui demande un vrai travail devient une story ;
+4. **regarde la feature suivante** à la lumière de ce qu'on vient d'apprendre : stories devenues
    inutiles, trop grosses, contraires à une décision, ou manquantes ; vous validez chaque changement ;
-4. **termine la feature** : section « Feature Review » dans `FEATURE.md` (critère, résultat,
-   preuve), statut Complete, épopée et roadmap à jour, synchro GitLab (c'est là que la feature se
-   ferme dans GitLab), et commit `docs(F02): feature review`.
+5. **termine la feature** : sections « Feature Review » et « Retro » dans `FEATURE.md`, statut
+   Complete, épopée et roadmap à jour, synchro GitLab (c'est là que la feature se ferme dans
+   GitLab), et commit `docs(F02): feature review` (ou avec la MR de la story suivante, si c'est la
+   règle du projet).
 
 ## Les options du projet (décisions d'architecture et GitLab)
 

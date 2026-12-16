@@ -65,8 +65,9 @@ Feature is complete when:
 - When the last story completes: feature status `Review`, feature-level ACs left unchecked
 
 The feature review (workflows/review-feature.md) checks the feature-level ACs against the app,
-adds a `## Feature Review` section (date, criterion, result, evidence) after them, and sets the
-status to `Complete ([date])`.
+adds a `## Feature Review` section (date, criterion, result, evidence) after them, then a short
+`## Retro` section (changes applied to the project's environment), and sets the status to
+`Complete ([date])`.
 
 ```markdown
 ## User Stories
