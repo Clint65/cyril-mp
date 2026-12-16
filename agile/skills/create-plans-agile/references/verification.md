@@ -12,7 +12,7 @@ evidence per step.
 ## Before spawning it
 
 The verifier cannot talk to the user, so check its prerequisites first:
-- **What is already running.** List the listening ports and the containers (`lsof -nP -iTCP -sTCP:LISTEN`, `docker ps`). A server the steps need may already run, started by the user: if it started before the changes it must show (its start time against the files changed, or an image built before them), it is stale. Never stop a process you did not start: ask the user to restart it, or for permission to restart it yourself.
+- **What is already running.** List the listening ports and the containers (`lsof -nP -iTCP -sTCP:LISTEN`, `docker ps`). A server the steps need may already run, started by the user. A dev server that reloads the code (watch mode, hot reload) serves the changes; one that does not (a built image, a compiled binary) and started before the changes is stale. When unsure, check that it serves the change (a new endpoint answers, a new label shows). Never stop a process you did not start: ask the user to restart it, or for permission to restart it yourself. Give the verifier the servers to reuse (URL, port). If the steps write data, reuse a server of the user only with their agreement, since it writes to their own database.
 - **A login.** If the application asks for one, the verifier uses the user's own browser session and never types a password: ask the user to be logged in before you spawn it.
 
 ## The brief

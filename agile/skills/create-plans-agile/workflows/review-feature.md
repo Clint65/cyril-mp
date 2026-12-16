@@ -21,9 +21,10 @@ and runs the application.
 <process>
 
 <step name="find_feature">
-If the user asks only for the retro ("retro F0X"), on a feature already `Complete` or still at
-`Review`: go straight to the `retro` step, then to `commit`. The criteria are not checked again and
-the status does not change.
+If the user asks only for the retro ("retro", "retro F0X"), on a feature already `Complete` or still
+at `Review`: go straight to the `retro` step (without offering it: they asked), then to `commit`
+with the message `docs(F0X): retro`, and report only the Retro line. The criteria are not checked
+again and the status does not change.
 
 Use the feature the user named. Otherwise look for features at `Review`:
 
@@ -92,18 +93,21 @@ Write in FEATURE.md's language.
 
 <step name="retro">
 Look back at how the feature was built, to improve the environment Claude works in for the next ones:
-not the code, which the review just covered, but what made the work slower, riskier or more
-expensive than it had to be. Offer it in one line; skip it if the user declines.
+not the code, but what made the work slower, riskier or more expensive than it had to be. During a
+full review, offer it in one line and skip it if the user declines. If FEATURE.md already has a
+`## Retro` section, it was held: skip this step.
 
 Hand the reading to one subagent (general-purpose), so the summaries stay out of this conversation.
-Give it the feature's folder, and ask it to read, for each story: the summary (Deviations, Code
-Review, Execution with any model escalation, the "Verified By" column): this is where the fixes the
-review and the tests asked for are recorded, since `/commit-us` makes one commit per story; the
-plan's task count; and the story's commits (`git log --oneline --all --grep 'US-XXX'`), for their
-size and for any fix commit after them; plus the ISSUES.md entries added during the feature, the project's rule files
-(`CLAUDE.md`, `CONTRIBUTING.md`, a coding standards file) and its check commands (lint, typecheck,
-test scripts, pre-commit hooks, CI jobs). It reports findings, each with its evidence (story,
-section, commit) and the destination below, most costly first, and changes nothing.
+Give it the feature's folder and this brief:
+- Read, for each story: the summary (Deviations, Code Review, Execution with any model escalation,
+  the "Verified By" column), where the fixes asked by the review and the tests are recorded, since
+  `/commit-us` makes one commit per story; the plan's task count; the story's commits
+  (`git log --oneline --all --grep 'US-XXX'`), for their size and any fix commit after them.
+- Read also: the ISSUES.md entries added during the feature; the project's rule files (`CLAUDE.md`,
+  `CONTRIBUTING.md`, a coding standards file); its check commands (lint, typecheck, test scripts,
+  pre-commit hooks, CI jobs).
+- Report findings, most costly first, each with its evidence (story, section, commit) and its
+  destination from the table below. Change nothing.
 
 | What came up | Where the fix goes |
 |---|---|
@@ -128,8 +132,10 @@ Plugin feedback: [defects of the skills, or "none"]
 ```
 
 **STOP and wait.** Apply only what the user accepts. A finding that needs real work (writing a lint
-rule, wiring a CI job) becomes a story or an ISSUES.md entry rather than work done here. Record a
-short section in FEATURE.md after "Feature Review":
+rule, wiring a CI job) becomes a story or an ISSUES.md entry rather than work done here; the story
+goes in the next feature or a tooling feature, never in the feature being closed, which would then
+hold a story without a summary. Record a short section in FEATURE.md, after "Feature Review" or,
+when there is none, after the acceptance criteria:
 
 ```markdown
 ## Retro

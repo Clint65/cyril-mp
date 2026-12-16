@@ -1,6 +1,6 @@
 ---
 name: commit-us
-description: Commit a completed user story with proper Angular Conventional Commits git message format, on the branch the project's rules ask for. Use when the user asks to commit a story, including when they pick the commit option of /run-us's menu or say "commit" after a story is done. Triggers on "commit story", "commit", "save story". It commits locally and never pushes.
+description: Commit a completed user story with proper Angular Conventional Commits git message format, on the branch the project's rules ask for. Use when the user asks to commit a user story finished by /run-us (a US-XXX-SUMMARY.md with uncommitted changes), including when they pick the commit option of /run-us's menu or say "commit" right after it. Triggers on "commit story", "commit US-XXX", "save story". Not for commits unrelated to a user story. It commits locally and never pushes.
 argument-hint: <story-path>
 allowed-tools:
   - Read
@@ -18,6 +18,8 @@ Ensures story changes are committed with proper format and traceability.
 <process>
 
 **1. Locate story files:**
+
+No path given (Claude launched this after "commit" or a menu choice): take the story whose summary shows in `git status --porcelain` (a new or changed `US-*-SUMMARY.md`). None, or several: ask which story.
 
 Determine if path is story, plan, or summary:
 ```bash
@@ -88,7 +90,7 @@ Check: git log --oneline -5
 Read the project's branch rules: `CONTRIBUTING.md`, `CLAUDE.md`, or the guide they point to (`grep -n -i "branch\|branche" CONTRIBUTING.md CLAUDE.md 2>/dev/null`).
 - They ask for a branch per story (for example `feature/US-XXX-short-subject` from `dev`) and the current branch is the integration branch (`dev`, `main`): create that branch from here with `git switch -c`, named as the rules say, the subject taken from the story's folder name. The changes come along.
 - The current branch is already the story's branch, or the rules say nothing: commit on the current branch.
-- The current branch belongs to another story: stop and ask.
+- The current branch does not match what the rules ask for this story (another story's branch, or another feature's when the rules ask for a branch per feature): stop and ask.
 
 **4. Stage relevant files:**
 ```bash
@@ -175,7 +177,7 @@ Story: [title]
 Files committed: [N]
 Branch: [current branch]
 
-Push with: git push
+Push with: git push [-u origin <branch>, when this commit created the branch]
 [With tracker_sync: Tracker: [one-line result]
 After opening the merge request, rerun: [tracker_sync command] (the story goes In review)]
 
