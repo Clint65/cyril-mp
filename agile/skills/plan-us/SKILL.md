@@ -79,6 +79,11 @@ cat .planning/config.yml 2>/dev/null || echo "NO_PROJECT_CONFIG"
   - Not merged yet: ask the user, with a recommendation: branch from the integration branch (recommended when this story does not need the previous one's code: the two merge requests stay independent), or from the previous story's branch (the merge request will then show both stories until the first is merged).
   - Uncommitted code of that story: stop and ask. The question goes in your round of questions (see `<talking_to_the_user>`); create the branch before writing any file.
 
+**2f. Reproduce the defect first:** when the story fixes a defect (a bug, a feedback of the user or the product owner on a screen: "cut", "wrong", "error", "does not work"), see it before you explore or design. A plan built on the story's description alone often targets the wrong cause: the toggle's knob was clipped while the plan analysed its label, the menu was already cut at a width the story did not name, a "front only" fix met a 500 from the server. The story that did reproduce first came out smaller than estimated.
+- Reproduce it where it shows: `curl` against the running server for an error or a wrong answer, the project's test command, the logs; for what only shows on screen, the browser when you have one (or a subagent that has it), at the width and with the data the story names. Reuse what already runs (`lsof -nP -iTCP -sTCP:LISTEN`, `docker ps`) and never stop a process you did not start; on a login page, stop: never type a password; write nothing to the user's data without their agreement.
+- Note what you saw in `<codebase_analysis>`: the exact symptom, where, and its cause when you found it. If it differs from what the story says, or reaches another layer (back end, another component), say so in your round of questions with the change it brings to the scope and the estimate.
+- If you cannot reproduce it (nothing runs, a login is needed, the data is missing), do not block: say so, and make the first task of the plan the reproduction, with `<verify>` "the defect is seen and its cause named" before any change.
+
 **3. Explore the codebase:**
 
 When the story touches code you don't know yet, launch `code-explorer` agents to understand it. Each one re-reads the code it needs and you then read its report, so match their number to the work: none when the story touches a few files you can read yourself, one for a single area, two in parallel when there are two independent angles (similar features, and the architecture of the area):
@@ -215,6 +220,7 @@ Choose `opus` when ANY of these hold:
 - Concurrency, security, authorization, or subtle business logic
 - Legacy / poorly documented code with high regression risk
 - Story of 5+ points, or you are unsure
+- A visual adjustment judged on screen (sizes, clipping, layout at a given width), with a checkpoint of the user: the measures, the review fixes and the browser back-and-forth happen in the main conversation anyway, so a cheaper executor saves nothing and adds a hand-off
 
 Prefer resolving open decisions in the plan itself (so `sonnet` becomes safe) over leaving them to the executor. If in doubt, choose `opus`.
 

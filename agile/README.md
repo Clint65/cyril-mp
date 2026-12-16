@@ -167,6 +167,8 @@ viendront quand vous y arriverez.
 
 Claude lit la story, explore le code concerné, fait concevoir une architecture, puis revient vers
 vous avec :
+- pour un bug ou un retour sur un écran, ce qu'il a constaté en **reproduisant d'abord le défaut**
+  (navigateur, `curl`, tests). S'il ne peut pas le reproduire, la première tâche du plan le fera ;
 - sa proposition d'architecture ;
 - des **questions numérotées, chacune avec sa recommandation** :
 
