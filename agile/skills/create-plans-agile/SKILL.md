@@ -157,7 +157,7 @@ find .planning -name ".continue-here.md" -type f 2>/dev/null
 cat .planning/config.yml 2>/dev/null || echo "NO_PROJECT_CONFIG"
 ```
 
-**If `tracker_sync` is set** and a current epic is known: `git fetch --quiet`, then run the sync (confirm the command with the user first, unless already confirmed in this conversation) for
+**If `tracker_sync` is set** and a current epic is known: `git fetch --quiet`, then run the sync for
 that epic, to catch merge requests opened or merged since the last session
 (references/project-config.md).
 

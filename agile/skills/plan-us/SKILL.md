@@ -20,10 +20,10 @@ allowed-tools:
 Create an execution plan for the user story at $ARGUMENTS.
 
 <talking_to_the_user>
-This skill runs as a forked subagent: it keeps the exploration, the architect's report and the plan out of the main conversation, which stays small when stories follow one another. The cost is that you cannot see the conversation, nor wait for the user's reply yourself. When a step needs the user (the questions of step 4, the rows of step 4b, the tracker command to confirm), end your turn with a message to the main session that holds:
+This skill runs as a forked subagent: it keeps the exploration, the architect's report and the plan out of the main conversation, which stays small when stories follow one another. The cost is that you cannot see the conversation, nor wait for the user's reply yourself. When a step needs the user (the questions of step 4, the rows of step 4b, the branch of step 2e), end your turn with a message to the main session that holds:
 
 1. One line for it: "Show the user what follows as it is, then send their answers back to me with SendMessage. Do not answer in their place."
-2. What the user needs to decide: the architecture proposal, the numbered questions with your recommendations, the rows you would write to the architecture document, and the tracker command to confirm, all in one round.
+2. What the user needs to decide: the architecture proposal, the numbered questions with your recommendations, the rows you would write to the architecture document and the branch to start from (step 2e), all in one round.
 
 Keep what you have explored and designed: you resume with the same context when the answers arrive. If you can reach the user directly (you can see the conversation and your question tool gets answers), ask them directly instead.
 </talking_to_the_user>
@@ -66,10 +66,18 @@ Read the files whose domain matches the project (for example ThingWorx), and app
 cat .planning/config.yml 2>/dev/null || echo "NO_PROJECT_CONFIG"
 ```
 
-- **`tracker_sync` set**: `git fetch --quiet`, then run the sync for this story's epic, to catch merge requests opened or merged since the last session. You cannot know whether the user already confirmed the command: ask for it in your first round of questions (see `<talking_to_the_user>`), and run it once confirmed; with no round of questions, ask for it with the plan's report. Report its result in one line; if it fails, say so and go on.
+- **`tracker_sync` set**: `git fetch --quiet`, then run the sync for this story's epic, to catch merge requests opened or merged since the last session. Report its result in one line; if it fails, say so and go on.
 - **`architecture_doc` set**: read the document's decision table and its open questions, then the sections this story touches (grep the subject words of the story; do not read the whole document). Keep the decisions that bind this story, and any open question it would settle: they go to the architect (step 4) and into the plan (`<architecture_decisions>`).
 
 **2d. The project's check commands:** the `<verify>` of each task and the steps of a checkpoint name commands that must exist. Read them from where the project writes them (`CLAUDE.md` and the files it imports, `AGENTS.md`, `CONTRIBUTING.md`, the Makefile targets, the `scripts` of `package.json`, the build tool's tasks) and use them as written. Write no command you have not found there, unless an earlier task of this plan creates it: an invented command (`npm run test` when the package has no `test` script) makes the check fail for a wrong reason. If the project gives none for an area, say so in the plan and name what you checked.
+
+**2e. The story's branch:** Read the project's branch rules (`grep -n -i "branch\|branche" CONTRIBUTING.md CLAUDE.md 2>/dev/null`, and the guide they point to). If they ask for a branch per story (for example `feature/US-XXX-short-subject` from `dev`), work happens on it from the plan on, so that nothing of this story is written on another branch:
+- Already on this story's branch, or the rules say nothing: stay.
+- On the integration branch (`dev`, `main`): `git pull --ff-only` if it has a remote, then `git switch -c <branch>`, named as the rules say, the subject taken from the story's folder name. Uncommitted files come along.
+- On another story's branch: `git fetch --quiet`, then check whether that branch is merged (`git branch -r --contains HEAD` lists the remote integration branch).
+  - Merged, and `git status` shows no code change of that story (only planning files): `git switch <integration> && git pull --ff-only && git switch -c <branch>`.
+  - Not merged yet: ask the user, with a recommendation: branch from the integration branch (recommended when this story does not need the previous one's code: the two merge requests stay independent), or from the previous story's branch (the merge request will then show both stories until the first is merged).
+  - Uncommitted code of that story: stop and ask. The question goes in your round of questions (see `<talking_to_the_user>`); create the branch before writing any file.
 
 **3. Explore the codebase:**
 
@@ -328,7 +336,6 @@ Codebase explored: [yes/no]
 Architecture designed: [yes/no]
 
 Review the plan before executing with /run-us [plan-path].
-[Tracker command to confirm, if not yet confirmed: [command]]
 ```
 
 With `tracker_sync` set, run it for this story's epic after writing the plan (the story becomes Ready), and add its one-line result to the report.

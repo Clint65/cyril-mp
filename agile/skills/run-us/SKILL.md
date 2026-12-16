@@ -40,6 +40,14 @@ ls $(dirname $ARGUMENTS)/$(basename $ARGUMENTS -PLAN.md)-SUMMARY.md 2>/dev/null
 If SUMMARY exists: "This story appears complete. Re-run anyway? (yes / no)"
 If plan doesn't exist: Error and exit.
 
+**1b. The story's branch:** `/plan-us` normally created it. Check it before writing any code, in case the plan was made elsewhere or the branch changed since. Read the project's branch rules (`grep -n -i "branch\|branche" CONTRIBUTING.md CLAUDE.md 2>/dev/null`, and the guide they point to). If they ask for a branch per story (for example `feature/US-XXX-short-subject` from `dev`), work happens on it from the plan on, so that nothing of this story is written on another branch:
+- Already on this story's branch, or the rules say nothing: stay.
+- On the integration branch (`dev`, `main`): `git pull --ff-only` if it has a remote, then `git switch -c <branch>`, named as the rules say, the subject taken from the story's folder name. Uncommitted files come along.
+- On another story's branch: `git fetch --quiet`, then check whether that branch is merged (`git branch -r --contains HEAD` lists the remote integration branch).
+  - Merged, and `git status` shows no code change of that story (only planning files): `git switch <integration> && git pull --ff-only && git switch -c <branch>`.
+  - Not merged yet: ask the user, with a recommendation: branch from the integration branch (recommended when this story does not need the previous one's code: the two merge requests stay independent), or from the previous story's branch (the merge request will then show both stories until the first is merged).
+  - Uncommitted code of that story: stop and ask.
+
 **2. Parse plan and determine execution strategy:**
 
 Read the plan and extract:

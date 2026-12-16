@@ -36,7 +36,7 @@ List what you fixed, if anything.
 
 <step name="tracker_sync">
 If `.planning/config.yml` sets `tracker_sync` and a tracking file changed, run it for this epic
-(confirm the command with the user first, unless already confirmed in this conversation), and report
+, and report
 its result in one line (references/project-config.md).
 </step>
 

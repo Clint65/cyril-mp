@@ -19,7 +19,8 @@ may contain spaces (`"Doc de conception/ARCHITECTURE.md"`): quote them in shell 
 ## Tracker sync
 
 When `tracker_sync` is set, run it (with `{epic}` replaced) after each of these moments, for the
-epic concerned:
+epic concerned, without asking: writing the command in `config.yml` is the user's agreement to run
+it at these moments. To stop the sync, remove `tracker_sync` from the file.
 
 1. an epic, feature or story is created or its status changes in its file;
 2. a US-PLAN.md is written;

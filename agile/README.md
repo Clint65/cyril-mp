@@ -222,7 +222,9 @@ correction… Le type compte si le projet publie avec semantic-release (`feat` =
 ROADMAP.md…) et le code listé dans le bilan, jamais ceux d'une autre story.
 
 Si les règles du projet (`CONTRIBUTING.md`, `CLAUDE.md`) demandent une branche par story, par exemple
-`feature/US-XXX-sujet` à partir de `dev`, il la crée avant de commiter. Il ne pousse pas et n'ouvre
+`feature/US-XXX-sujet` à partir de `dev`, `/plan-us` la crée dès la planification (en repartant de
+`dev` à jour si la story précédente est fusionnée, ou en vous demandant si elle ne l'est pas encore) ;
+`/run-us` vérifie qu'on est dessus avant d'écrire du code, et `/commit-us` en dernier recours. Il ne pousse pas et n'ouvre
 pas de merge request : c'est vous qui le faites, ou Claude si vous le lui demandez.
 
 Inutile de taper la commande : répondre « 1 » au menu de `/run-us`, ou dire « commit », la lance.
@@ -326,8 +328,8 @@ après la revue de feature, **et**
 que toutes ses stories sont fermées ; une story marquée différée dans le tableau de la feature ne
 la retient pas.
 
-La synchro est lancée par les commandes aux moments où une story change d'état. Claude vous demande
-une fois par conversation de confirmer la commande avant de l'exécuter.
+La synchro est lancée par les commandes aux moments où une story change d'état, sans vous demander :
+avoir écrit la commande dans `config.yml` vaut accord. Pour l'arrêter, retirez `tracker_sync` du fichier.
 
 **Mettre en place la synchro dans un nouveau projet** : hub → « Project options » → GitLab. Claude
 vérifie `glab`, vous demande les chemins GitLab (groupe des Epics, projet des Issues, Epic parent),

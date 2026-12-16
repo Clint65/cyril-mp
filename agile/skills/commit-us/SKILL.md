@@ -106,6 +106,8 @@ git add "<architecture_doc>"   # from .planning/config.yml, only if it changed
 
 Leave out other stories' files, QA-REPORT.md and `.continue-here.md`. If `git status` shows other changes you cannot attribute to this story, list them and ask before staging.
 
+Planning files that are not this story's (other stories created meanwhile, a feature review or retro, ISSUES.md entries, a CLAUDE.md or architecture note from a retro) may wait for this story when the project's rules say planning goes with the next merge request. Do not mix them into the story's commit: list them to the user, and with their agreement commit them after it, on the same branch, as `docs(planning): <what they are>`.
+
 ```bash
 git status --short
 ```
@@ -163,7 +165,7 @@ git log -1 --oneline
 
 **6b. Tracker sync:**
 
-If `.planning/config.yml` sets `tracker_sync`, run it for the story's epic (confirm the command with the user first, unless already confirmed in this conversation) (the story becomes In progress with its first commit) and keep its one-line result for the report. If it fails, say so and go on. If the sync changed `.planning/gitlab-tickets.json` (new tickets), tell the user it must be committed with the next story.
+If `.planning/config.yml` sets `tracker_sync`, run it for the story's epic (the story becomes In progress with its first commit) and keep its one-line result for the report. If it fails, say so and go on. If the sync changed `.planning/gitlab-tickets.json` (new tickets), tell the user it must be committed with the next story.
 
 **7. Report success:**
 ```

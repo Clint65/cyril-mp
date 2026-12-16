@@ -174,8 +174,7 @@ Only when every criterion is met or settled (an ISSUES.md entry or a changed cri
 
 Otherwise the feature stays at `Review`, and the report says what remains.
 
-If `.planning/config.yml` sets `tracker_sync`, run it for this epic (confirm the command with the
-user first, unless already confirmed in this conversation): this is when the feature, and maybe the
+If `.planning/config.yml` sets `tracker_sync`, run it for this epic: this is when the feature, and maybe the
 epic, close in the tracker. Report its result in one line.
 </step>
 

@@ -84,7 +84,7 @@ Update FEATURE.md story table with new story:
 </step>
 
 <step name="tracker_sync">
-If `.planning/config.yml` sets `tracker_sync`, run it for this epic (confirm the command with the user first, unless already confirmed in this conversation) and report its result in one line (references/project-config.md).
+If `.planning/config.yml` sets `tracker_sync`, run it for this epic and report its result in one line (references/project-config.md).
 </step>
 
 <step name="offer_next">
