@@ -33,8 +33,10 @@ catch them, the skills run `git fetch --quiet` then the sync for the current epi
 (`create-plans-agile` context scan, `/plan-us`), and `/commit-us` reminds the user to run it after
 opening the merge request.
 
-The command comes from a file in the repository, which may have been cloned from someone else:
-before its first run in a conversation, show it and ask the user to confirm. Once confirmed, run
-it without asking again in that conversation. Report its summary in one line (created / updated / unchanged, and any `!` line). If it fails,
+The command comes from a file in the repository, and runs without asking: once it is in the
+integration branch, it went through the team's review like the code. One exception: when the
+`tracker_sync` line is not yet there, uncommitted or changed on this branch only
+(`git diff origin/<integration branch> -- .planning/config.yml` shows it; `git diff HEAD` for
+uncommitted changes), show the command and ask before running it. Report its summary in one line (created / updated / unchanged, and any `!` line). If it fails,
 report the error and go on: the tracker is a copy of `.planning/`, never a reason to block a story.
 The planning files stay the reference; never edit a ticket by hand.
