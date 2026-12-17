@@ -189,12 +189,23 @@ docs(F0X): feature review
 Stage FEATURE.md, EPIC.md, ROADMAP.md, ISSUES.md, the stories created or changed by the refinement,
 the files the retro changed, and `.planning/gitlab-tickets.json` if the sync changed it. The type `docs` triggers no release.
 
+With a branch for the feature (`**Branch:** <name> (whole feature)` in FEATURE.md), the review is
+the last commit of the feature's merge request: commit it on that branch, without waiting for a next
+story, and offer two choices:
+1. Commit the review
+2. Commit, push and mark the feature's merge request ready
+With 2, the user's choice is the request to push: `git push`, then `glab mr update <branch> --state
+opened --ready` (`gh pr ready` for GitHub), refresh the story lines of its description, give its
+link, and run `tracker_sync` again if it is set. Never merge: the user merges once the pipeline is
+green, and the feature closes in the tracker at the merge.
+
 When the epic is now complete, offer to tag the release (`git tag`) if the project tags its releases.
 </step>
 
 <step name="report">
 ```
 Feature F0X: [Complete | still at Review]
+[Branch for the feature: Merge request: [link] (ready | still a draft)]
 
 Criteria: [X]/[Y] met[, [N] left in ISSUES.md]
 Stories: [N], [open ACs or "all ACs proven"]

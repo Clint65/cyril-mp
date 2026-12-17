@@ -8,6 +8,7 @@ Copy for `.planning/EXX-name/FXX-name/FEATURE.md`:
 **Feature ID:** F0X (within E0X)
 **Epic:** E0X - [Epic Name]
 **Status:** Not Started | In Progress | Review | Complete
+**Branch:** per story | feature/E0X-F0X-short-subject (whole feature)   <!-- written by /plan-us at the first story, when the project works with branches -->
 
 ## Description
 

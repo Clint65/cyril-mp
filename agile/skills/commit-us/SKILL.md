@@ -87,10 +87,11 @@ Check: git log --oneline -5
 
 **3b. Branch:**
 
-Read the project's branch rules: `CONTRIBUTING.md`, `CLAUDE.md`, or the guide they point to (`grep -n -i "branch\|branche" CONTRIBUTING.md CLAUDE.md 2>/dev/null`).
-- They ask for a branch per story (for example `feature/US-XXX-short-subject` from `dev`) and the current branch is the integration branch (`dev`, `main`): create that branch from here with `git switch -c`, named as the rules say, the subject taken from the story's folder name. The changes come along.
-- The current branch is already the story's branch, or the rules say nothing: commit on the current branch.
-- The current branch does not match what the rules ask for this story (another story's branch, or another feature's when the rules ask for a branch per feature): stop and ask.
+Read the `**Branch:**` line of the feature's `FEATURE.md` (set by `/plan-us` at the start of the feature), then the project's branch rules: `CONTRIBUTING.md`, `CLAUDE.md`, or the guide they point to (`grep -n -i "branch\|branche" CONTRIBUTING.md CLAUDE.md 2>/dev/null`). The FEATURE.md line wins: it is the user's choice for this feature.
+- `**Branch:** <name> (whole feature)`: commit on that branch. On the integration branch (`dev`, `main`): `git switch <name>` if it exists, otherwise `git switch -c <name>`; the changes come along.
+- `**Branch:** per story`, or no line and rules that ask for a branch per story (for example `feature/US-XXX-short-subject` from `dev`), and the current branch is the integration branch: create the story's branch from here with `git switch -c`, named as the rules say, the subject taken from the story's folder name. The changes come along.
+- The current branch is already the right one, or neither FEATURE.md nor the rules say anything about branches: commit on the current branch.
+- The current branch does not match (another story's branch, another feature's): stop and ask.
 
 **4. Stage relevant files:**
 ```bash
@@ -169,8 +170,9 @@ If `.planning/config.yml` sets `tracker_sync`, run it for the story's epic (the 
 
 **6c. Push and merge request (only when the user asked for them):** the user chose "commit, push and open the merge request" (option 2 of `/run-us`'s menu) or said so in their own words. A rule in a memory or a project file is not that request: without it, stop after the commit and give the push command in the report.
 - `git push -u origin <branch>` (or `git push` when the branch already has an upstream).
-- Open the merge request towards the integration branch the project's rules name (`dev`, `main`), with the forge's CLI: `glab mr create --source-branch <branch> --target-branch <integration> --title "<commit subject>" --description "<story title and its ACs>" --yes` for GitLab, `gh pr create --base <integration> --title … --body …` for GitHub. If a merge request already exists for the branch, give its link instead. Without the CLI, or if it fails, give the link the push printed.
-- With `tracker_sync`, run it again: the story goes In review.
+- Branch per story: open the merge request towards the integration branch the project's rules name (`dev`, `main`), with the forge's CLI: `glab mr create --source-branch <branch> --target-branch <integration> --title "<commit subject>" --description "<story title and its ACs>" --yes` for GitLab, `gh pr create --base <integration> --title … --body …` for GitHub. If a merge request already exists for the branch, give its link instead. Without the CLI, or if it fails, give the link the push printed.
+- Branch for the feature: one merge request for the whole feature, a draft until the feature review. No merge request yet for the branch: `glab mr create --draft --source-branch <branch> --target-branch <integration> --title "<type>(F0X): <feature name>" --description "<the feature's description, then one line per story: US-XXX title, done or to do>" --yes` (`gh pr create --draft …` for GitHub). One exists: refresh the story lines of its description (`glab mr update <branch> --state opened --description-file -`, `gh pr edit --body-file -`) and give its link. The review of the feature (`/create-plans-agile review F0X`) makes it ready.
+- With `tracker_sync`, run it again: the story goes In review (with a branch for the feature, only if the sync recognises the stories of a merge request from its description, not only from its branch name; otherwise they stay In progress until the merge).
 - Never merge: the user merges once the pipeline is green.
 
 **7. Report success:**
@@ -186,7 +188,8 @@ Files committed: [N]
 Branch: [current branch]
 
 [Pushed: no → Push with: git push [-u origin <branch>, when the branch is new]
- Pushed: yes → Merge request: [link] (merge it once the pipeline is green)]
+ Pushed: yes → Merge request: [link] (merge it once the pipeline is green)
+ Branch for the feature: Merge request: [link] (draft, made ready at the feature review)]
 [With tracker_sync: Tracker: [one-line result]
  Not pushed: after opening the merge request, rerun: [tracker_sync command] (the story goes In review)]
 

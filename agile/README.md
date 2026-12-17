@@ -223,16 +223,30 @@ correction… Le type compte si le projet publie avec semantic-release (`feat` =
 `fix` = correctif). Il commite les fichiers de la story, ses fichiers de suivi (FEATURE.md,
 ROADMAP.md…) et le code listé dans le bilan, jamais ceux d'une autre story.
 
-Si les règles du projet (`CONTRIBUTING.md`, `CLAUDE.md`) demandent une branche par story, par exemple
-`feature/US-XXX-sujet` à partir de `dev`, `/plan-us` la crée dès la planification (en repartant de
-`dev` à jour si la story précédente est fusionnée, ou en vous demandant si elle ne l'est pas encore) ;
-`/run-us` vérifie qu'on est dessus avant d'écrire du code, et `/commit-us` en dernier recours.
+**Une branche par story ou une branche pour la feature.** Si le projet travaille avec des branches
+(règles dans `CONTRIBUTING.md` ou `CLAUDE.md`), `/plan-us` vous demande, à la première story d'une
+feature, laquelle des deux vous voulez :
+- **par story** (`feature/US-XXX-sujet`) : petites merge requests, chaque story arrive seule dans
+  `dev` ; la story suivante attend la fusion de la précédente, ou part par-dessus ;
+- **pour la feature** (`feature/E0X-F0X-sujet`) : les stories s'enchaînent sans attendre de pipeline ;
+  une seule merge request, ouverte en brouillon au premier push, passée prête à la revue de la feature.
+
+Le choix est écrit dans `FEATURE.md` (ligne `**Branch:**`) : `/plan-us` crée ou reprend la branche dès
+la planification, `/run-us` vérifie qu'on est dessus avant d'écrire du code, `/commit-us` commite
+dessus. Pour changer d'avis, modifiez cette ligne avant la story suivante.
+
+Avec une branche pour la feature, la synchro GitLab ne passe les stories « In review » que si elle sait
+les reconnaître dans la description de la merge request (la liste des stories que `/commit-us` y
+tient à jour) ; sinon elles restent « In progress » jusqu'à la fusion, puis se ferment normalement.
 
 Inutile de taper la commande, le menu de fin de `/run-us` la lance :
 - **1** : commit seulement ; vous poussez et ouvrez la merge request vous-même ;
 - **2** : commit, push et merge request vers la branche d'intégration (`glab` ou `gh`), puis synchro
   GitLab (la story passe « In review »). Claude ne fusionne jamais : c'est vous, une fois le pipeline
   vert.
+  Avec une branche pour la feature : commit et push, la merge request de la feature est ouverte en
+  brouillon (ou sa liste de stories mise à jour). La revue de la feature propose ensuite de la passer
+  prête.
 
 Choisir 2 dans le menu est votre demande explicite : le mode automatique de Claude Code laisse alors
 passer le push. Une règle écrite dans un fichier ou une mémoire ne suffit pas, il bloquerait le push.

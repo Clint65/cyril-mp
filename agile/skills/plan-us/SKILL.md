@@ -23,7 +23,7 @@ Create an execution plan for the user story at $ARGUMENTS.
 This skill runs as a forked subagent: it keeps the exploration, the architect's report and the plan out of the main conversation, which stays small when stories follow one another. The cost is that you cannot see the conversation, nor wait for the user's reply yourself. When a step needs the user (the questions of step 4, the rows of step 4b, the branch of step 2e), end your turn with a message to the main session that holds:
 
 1. One line for it: "Show the user what follows as it is, then send their answers back to me with SendMessage. Do not answer in their place."
-2. What the user needs to decide: the architecture proposal, the numbered questions with your recommendations, the rows you would write to the architecture document and the branch to start from (step 2e), all in one round.
+2. What the user needs to decide: the architecture proposal, the numbered questions with your recommendations, the rows you would write to the architecture document and the branch: its mode at the start of a feature, or the one to start from (step 2e), all in one round.
 
 Keep what you have explored and designed: you resume with the same context when the answers arrive. If you can reach the user directly (you can see the conversation and your question tool gets answers), ask them directly instead.
 </talking_to_the_user>
@@ -71,13 +71,30 @@ cat .planning/config.yml 2>/dev/null || echo "NO_PROJECT_CONFIG"
 
 **2d. The project's check commands:** the `<verify>` of each task and the steps of a checkpoint name commands that must exist. Read them from where the project writes them (`CLAUDE.md` and the files it imports, `AGENTS.md`, `CONTRIBUTING.md`, the Makefile targets, the `scripts` of `package.json`, the build tool's tasks) and use them as written. Write no command you have not found there, unless an earlier task of this plan creates it: an invented command (`npm run test` when the package has no `test` script) makes the check fail for a wrong reason. If the project gives none for an area, say so in the plan and name what you checked.
 
-**2e. The story's branch:** Read the project's branch rules (`grep -n -i "branch\|branche" CONTRIBUTING.md CLAUDE.md 2>/dev/null`, and the guide they point to). If they ask for a branch per story (for example `feature/US-XXX-short-subject` from `dev`), work happens on it from the plan on, so that nothing of this story is written on another branch:
-- Already on this story's branch, or the rules say nothing: stay.
-- On the integration branch (`dev`, `main`): `git pull --ff-only` if it has a remote, then `git switch -c <branch>`, named as the rules say, the subject taken from the story's folder name. Uncommitted files come along.
+**2e. The story's branch:** Read the project's branch rules (`grep -n -i "branch\|branche" CONTRIBUTING.md CLAUDE.md 2>/dev/null`, and the guide they point to) for the integration branch (`dev`, `main`) and the naming pattern, then the `**Branch:**` line of the feature's `FEATURE.md`. Work happens on the right branch from the plan on, so that nothing of this story is written on another branch. If the rules say nothing about branches and FEATURE.md has no `**Branch:**` line, the project works on one branch: stay on it and skip the rest of this step.
+
+*Choosing the mode, at the start of a feature.* When FEATURE.md has no `**Branch:**` line and no story of the feature has a SUMMARY yet, ask the user in your round of questions (see `<talking_to_the_user>`):
+- one branch per story (`feature/US-XXX-short-subject`): small merge requests, each story reaches the integration branch on its own; but the next story waits for the previous merge, or starts on top of it;
+- one branch for the whole feature (`feature/E0X-F0X-short-subject`, the epic in the name since feature numbers restart in each epic): the stories follow one another without waiting for a pipeline; one merge request, opened as a draft at the first push and made ready at the feature review.
+
+Recommend the feature branch when the stories build on one another and nobody needs them on the integration branch before the feature ends; the branch per story when they are independent, or when the project's rules ask for it and the user has not said otherwise. Write the answer under the `**Status:**` line: `**Branch:** per story` or `**Branch:** feature/E0X-F0X-short-subject (whole feature)`. A feature without the line whose stories already have SUMMARYs keeps what it did: write `**Branch:** per story`, without asking.
+
+*Branch per story* (`**Branch:** per story`, or no line and rules that ask for it):
+- Already on this story's branch: stay.
+- On the integration branch: `git pull --ff-only` if it has a remote, then `git switch -c <branch>`, named as the rules say, the subject taken from the story's folder name. Uncommitted files come along.
 - On another story's branch: `git fetch --quiet`, then check whether that branch is merged (`git branch -r --contains HEAD` lists the remote integration branch).
   - Merged, and `git status` shows no code change of that story (only planning files): `git switch <integration> && git pull --ff-only && git switch -c <branch>`.
   - Not merged yet: ask the user, with a recommendation: branch from the integration branch (recommended when this story does not need the previous one's code: the two merge requests stay independent), or from the previous story's branch (the merge request will then show both stories until the first is merged).
-  - Uncommitted code of that story: stop and ask. The question goes in your round of questions (see `<talking_to_the_user>`); create the branch before writing any file.
+  - Uncommitted code of that story: stop and ask.
+
+*Branch for the feature* (`**Branch:** <name> (whole feature)`):
+- Already on it: stay (`git pull --ff-only` if it has an upstream).
+- It exists (`git branch --list <name>`, or `origin/<name>` after `git fetch --quiet`) and you are on the integration branch, or on a merged branch with only planning files changed: `git switch <name>`, then `git pull --ff-only` if it has an upstream.
+- It does not exist yet: from the integration branch, `git pull --ff-only`, then `git switch -c <name>`.
+- It was already merged (a story added after the feature's merge request): ask, recommending a new branch from the integration branch with the same name and a `-2` suffix, written in FEATURE.md.
+- Uncommitted code of another story or feature: stop and ask.
+
+Questions about the branch go in your round of questions; create or switch the branch before writing any file.
 
 **2f. Reproduce the defect first:** when the story fixes a defect (a bug, a feedback of the user or the product owner on a screen: "cut", "wrong", "error", "does not work"), see it before you explore or design. A plan built on the story's description alone often targets the wrong cause: the toggle's knob was clipped while the plan analysed its label, the menu was already cut at a width the story did not name, a "front only" fix met a 500 from the server. The story that did reproduce first came out smaller than estimated.
 - Reproduce it where it shows: `curl` against the running server for an error or a wrong answer, the project's test command, the logs; for what only shows on screen, the browser when you have one (or a subagent that has it), at the width and with the data the story names. Reuse what already runs (`lsof -nP -iTCP -sTCP:LISTEN`, `docker ps`) and never stop a process you did not start; on a login page, stop: never type a password; write nothing to the user's data without their agreement.

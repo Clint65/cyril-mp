@@ -40,8 +40,12 @@ ls $(dirname $ARGUMENTS)/$(basename $ARGUMENTS -PLAN.md)-SUMMARY.md 2>/dev/null
 If SUMMARY exists: "This story appears complete. Re-run anyway? (yes / no)"
 If plan doesn't exist: Error and exit.
 
-**1b. The story's branch:** `/plan-us` normally created it. Check it before writing any code, in case the plan was made elsewhere or the branch changed since. Read the project's branch rules (`grep -n -i "branch\|branche" CONTRIBUTING.md CLAUDE.md 2>/dev/null`, and the guide they point to). If they ask for a branch per story (for example `feature/US-XXX-short-subject` from `dev`), work happens on it from the plan on, so that nothing of this story is written on another branch:
-- Already on this story's branch, or the rules say nothing: stay.
+**1b. The story's branch:** `/plan-us` normally created it. Check it before writing any code, in case the plan was made elsewhere or the branch changed since. Read the `**Branch:**` line of the feature's `FEATURE.md`, then the project's branch rules (`grep -n -i "branch\|branche" CONTRIBUTING.md CLAUDE.md 2>/dev/null`, and the guide they point to). Neither says anything about branches: stay on the current one.
+
+*Branch for the feature* (`**Branch:** <name> (whole feature)`): be on that branch. On the integration branch (`dev`, `main`) with no uncommitted code: `git switch <name>` if it exists (locally or as `origin/<name>` after `git fetch --quiet`), otherwise `git pull --ff-only && git switch -c <name>`. Anything else: stop and ask.
+
+*Branch per story* (`**Branch:** per story`, or no line and rules that ask for it, for example `feature/US-XXX-short-subject` from `dev`):
+- Already on this story's branch: stay.
 - On the integration branch (`dev`, `main`): `git pull --ff-only` if it has a remote, then `git switch -c <branch>`, named as the rules say, the subject taken from the story's folder name. Uncommitted files come along.
 - On another story's branch: `git fetch --quiet`, then check whether that branch is merged (`git branch -r --contains HEAD` lists the remote integration branch).
   - Merged, and `git status` shows no code change of that story (only planning files): `git switch <integration> && git pull --ff-only && git switch -c <branch>`.
@@ -352,6 +356,7 @@ Changes are NOT committed yet.
 What's next?
 1. Commit this story (/commit-us)
 2. Commit, push and open the merge request (/commit-us, then push and merge request)
+   [Branch for the feature: 2. Commit and push to the feature's branch (/commit-us; its merge request opens as a draft, ready at the feature review)]
 3. Add tests for this story first (/test-us): edge cases, error paths, and the failure proof of any AC test marked `pending /test-us`
 4. Plan next story (after committing this one, best in a fresh session: /clear, then /plan-us <story-path>)
 [If this was the last story of the feature, instead of 4:]
