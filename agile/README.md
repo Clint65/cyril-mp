@@ -223,6 +223,11 @@ correction… Le type compte si le projet publie avec semantic-release (`feat` =
 `fix` = correctif). Il commite les fichiers de la story, ses fichiers de suivi (FEATURE.md,
 ROADMAP.md…) et le code listé dans le bilan, jamais ceux d'une autre story.
 
+La planification et l'outillage en attente (rétro, autres stories, ISSUES.md, scripts, CONTRIBUTING.md)
+ne vont jamais dans le commit de la story. Si les règles du projet disent qu'ils partent avec la
+merge request suivante, `/commit-us` les commite juste après, sans demander, en `docs(planning): …`
+et `chore(…): …`, et les cite dans son rapport. Sans cette règle, il vous demande avant.
+
 **Une branche par story ou une branche pour la feature.** Si le projet travaille avec des branches
 (règles dans `CONTRIBUTING.md` ou `CLAUDE.md`), `/plan-us` vous demande, à la première story d'une
 feature, laquelle des deux vous voulez :

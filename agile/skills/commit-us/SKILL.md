@@ -107,7 +107,10 @@ git add "<architecture_doc>"   # from .planning/config.yml, only if it changed
 
 Leave out other stories' files, QA-REPORT.md and `.continue-here.md`. If `git status` shows other changes you cannot attribute to this story, list them and ask before staging.
 
-Planning files that are not this story's (other stories created meanwhile, a feature review or retro, ISSUES.md entries, a CLAUDE.md or architecture note from a retro) may wait for this story when the project's rules say planning goes with the next merge request. Do not mix them into the story's commit: list them to the user, and with their agreement commit them after it, on the same branch, as `docs(planning): <what they are>`.
+Planning files that are not this story's (other stories created meanwhile, a feature review or retro, ISSUES.md entries, a CLAUDE.md or architecture note from a retro) and the project's own tooling (a planning script, CONTRIBUTING.md) may wait for this story. Never mix them into the story's commit:
+- The project's rules say planning goes with the next merge request: commit them after the story, on the same branch, without asking, in one commit per kind: `docs(planning): <what they are>` for planning files, `chore(<area>): <what changed>` for tooling. Writing that rule is the user's agreement; asking each time would only interrupt them. List these commits in the report.
+- No such rule: list them to the user, and commit them as above only with their agreement.
+- A change that is neither planning nor tooling, and not this story's, follows the rule above: ask before staging it.
 
 ```bash
 git status --short
@@ -186,6 +189,7 @@ Story: [title]
 
 Files committed: [N]
 Branch: [current branch]
+[Also committed: [hash] docs(planning): … / [hash] chore(…): …, when planning or tooling went with the story]
 
 [Pushed: no → Push with: git push [-u origin <branch>, when the branch is new]
  Pushed: yes → Merge request: [link] (merge it once the pipeline is green)
