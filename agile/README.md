@@ -170,6 +170,9 @@ vous avec :
 - pour un bug ou un retour sur un écran, ce qu'il a constaté en **reproduisant d'abord le défaut**
   (navigateur, `curl`, tests). S'il ne peut pas le reproduire, la première tâche du plan le fera ;
 - sa proposition d'architecture ;
+- pour une story à **modes ou variantes** (modes de conflit d'un import, options d'une commande…),
+  le **tableau de tous les cas** (type d'élément × mode × état existant). Chaque case non tranchée
+  devient une question, au lieu d'être découverte à la revue ;
 - des **questions numérotées, chacune avec sa recommandation** :
 
   ```

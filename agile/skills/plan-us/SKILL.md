@@ -123,6 +123,8 @@ Launch 1 `code-architect` agent with the exploration results:
 
 Review the architecture. Sort its choices: those the story, the existing code or the architecture decisions already settle, and those still open (a technical option, a contract, a behavior the ACs do not specify). Look up the facts yourself (code, docs); only decisions go to the user.
 
+*Stories with modes or variants* (conflict modes of an import, options of a command, behaviors that depend on what already exists): the ACs name the main cases, and the corners show up only in review, each time costing a late decision, a test and a rewritten note. Before asking, lay out every case as a table: one row per kind of element the story handles, one column per mode, and inside each the state that element can be found in (absent, identical, different, several of them…). Fill each cell with the behavior the story, the existing code or a decision settles, naming where it comes from. Every cell that nothing settles becomes an open decision in the round below, grouped by row so the user answers them together. Put the filled table in the plan (`<architecture>`), and in the decision note when `architecture_doc` is set, so that the tests cover each cell.
+
 Present the proposal, then the open decisions as numbered questions, each with your recommendation, worded so that "yes" accepts it:
 ```
 Architecture proposal:
