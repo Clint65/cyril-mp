@@ -28,7 +28,7 @@ Identify actual bugs that will impact functionality: logic errors, null/undefine
 Evaluate significant issues: code duplication, missing critical error handling, accessibility problems, inadequate test coverage.
 
 **Tests That Prove Something**
-For each test written for the story, check it would fail if the behavior it targets were broken: setup actually reaches the code path, assertions check the outcome rather than recomputing it the way the code does, timing-based tests exercise the case they name.
+For each test written for the story, check it would fail if the behavior it targets were broken: setup actually reaches the code path, assertions check the outcome rather than recomputing it the way the code does, timing-based tests exercise the case they name. A test that depends on something that may be missing (a folder, a service, real data on one machine) and ends normally when it is absent (early return, a log line then success) proves nothing and reports green: it must use the test runner's skip, so that the absence shows in the skipped count.
 
 **Architecture Decisions Compliance**
 If architecture decisions are provided, check the change respects each one (technology, contract, data ownership, domain rule). A contradiction is an issue to report, quoting the decision, unless the decisions themselves record its revision.

@@ -194,7 +194,9 @@ passe la story à `planned`.
 ```
 
 Pour chaque tâche, Claude écrit **d'abord le test de l'AC et vérifie qu'il échoue** (rouge), puis
-le code qui le fait passer (vert). Un test qu'on n'a jamais vu échouer ne prouve rien.
+le code qui le fait passer (vert). Un test qu'on n'a jamais vu échouer ne prouve rien. De même, un
+test qui dépend d'une ressource absente (dossier, service) se déclare « sauté », jamais vert en
+silence : la revue de code le vérifie.
 
 Aux **checkpoints** prévus par le plan, Claude vérifie d'abord lui-même : il lance les commandes et,
 si un navigateur est disponible (Claude in Chrome ou le navigateur de l'application Claude), ouvre
